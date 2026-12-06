@@ -13,3 +13,6 @@ weights/adapter_backup/
 
 __pycache__/
 weights/adapter_backup/
+
+__pycache__/
+weights/adapter_backup/
