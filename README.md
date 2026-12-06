@@ -24,3 +24,16 @@ python vlm/predict.py --images data/images --out /tmp/vlm.jsonl --adapter teamma
 ```
 
 The CLIP and specialist components are given as predictions only; their models are not part of the kit.
+
+## My work (audit + fine-tune)
+
+- `report/model_results_report.pdf`: model results, threshold choice, why users see more wrong suggestions.
+- `report/progress_report_.pdf`: data audit (duplicates, near-duplicate images, issues in `data_issues.csv`).
+- `weights/adapter/`: my LoRA adapter (about 175 optimizer steps).
+
+```
+uv run python split.py --out data/split_v2.csv
+uv run python train.py --max-per-class 50 --out weights/adapter
+uv run python predict.py --images data/images --ids data/val_v2_ids.txt --out out/val_v2_mine.jsonl
+uv run python fusion/fuse.py --vlm out/val_v2_mine.jsonl --out out/fused.jsonl --min-prob 0.6
+```
