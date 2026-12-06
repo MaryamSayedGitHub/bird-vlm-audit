@@ -1,0 +1,7 @@
+.venv/
+data/
+near_dups.csv
+md5_groups.csv
+*.pt
+*.safetensors
+__pycache__/

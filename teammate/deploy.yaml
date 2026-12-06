@@ -1,0 +1,5 @@
+# Deployed with the fine-tuned adapter. The model now reports its own confidence in the JSON,
+# so we use that instead of the token-probability workaround.
+adapter: teammate/adapter
+confidence: stated
+abstain_below: 0.9
