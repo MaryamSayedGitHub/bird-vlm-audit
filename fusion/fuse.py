@@ -1,4 +1,4 @@
-"""Current fusion rule and its evaluation.
+﻿"""Current fusion rule and its evaluation.
 
 Rule, per image:
   1. if at least 2 components give the same species, output it;
@@ -67,7 +67,7 @@ def main() -> None:
     ap.add_argument("--vlm", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--labels", default=str(ROOT / "data" / "metadata.csv"))
-    ap.add_argument("--min-prob", type=float, default=0.5, help="VLM abstains below this token probability")
+    ap.add_argument("--min-prob", type=float, default=0.6, help="VLM abstains below this token probability")
     ap.add_argument("--compare", help="another fused output to compare against (paired bootstrap)")
     args = ap.parse_args()
 
