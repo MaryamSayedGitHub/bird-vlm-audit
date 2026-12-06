@@ -50,7 +50,7 @@ def read(path):
     return out
 
 
-def fuse(clip, spec, vlm, norm, rule="gated", t_vote=0.5, t_solo=0.99, field="token_prob"):
+def fuse(clip, spec, vlm, norm, rule="gated", t_vote=0.8, t_solo=0.95, field="token_prob"):
     out = {}
     for i, v in vlm.items():
         c = norm(clip.get(i, {}).get("species", ""))
@@ -97,8 +97,8 @@ def main():
     ap.add_argument("--prefix", default=None)
     ap.add_argument("--taxonomy", default=str(ROOT / "taxonomy.csv"))
     ap.add_argument("--rule", default="gated", choices=["gated", "legacy"])
-    ap.add_argument("--t-vote", type=float, default=0.5)
-    ap.add_argument("--t-solo", type=float, default=0.99)
+    ap.add_argument("--t-vote", type=float, default=0.8)
+    ap.add_argument("--t-solo", type=float, default=0.95)
     ap.add_argument("--labels", default=None, help="optional metadata.csv, only to print accuracy")
     a = ap.parse_args()
 
