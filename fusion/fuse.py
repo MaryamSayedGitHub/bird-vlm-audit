@@ -23,6 +23,14 @@ def read(path) -> dict:
     return {d["image_id"]: d["species"] for d in map(json.loads, pathlib.Path(path).read_text().splitlines())}
 
 
+def read_vlm(path, thr):
+    out = {}
+    for d in map(json.loads, pathlib.Path(path).read_text(encoding="utf-8").splitlines()):
+        p = d.get("token_prob")
+        out[d["image_id"]] = d["species"] if (p is None or p >= thr) else ""
+    return out
+
+
 def fuse(clip: dict, spec: dict, vlm: dict) -> dict:
     out = {}
     for i in vlm:
@@ -59,11 +67,12 @@ def main() -> None:
     ap.add_argument("--vlm", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--labels", default=str(ROOT / "data" / "metadata.csv"))
+    ap.add_argument("--min-prob", type=float, default=0.5, help="VLM abstains below this token probability")
     ap.add_argument("--compare", help="another fused output to compare against (paired bootstrap)")
     args = ap.parse_args()
 
     comp = pathlib.Path(args.components)
-    fused = fuse(read(comp / f"{args.prefix}_clip.jsonl"), read(comp / f"{args.prefix}_specialist.jsonl"), read(args.vlm))
+    fused = fuse(read(comp / f"{args.prefix}_clip.jsonl"), read(comp / f"{args.prefix}_specialist.jsonl"), read_vlm(args.vlm, args.min_prob))
     pathlib.Path(args.out).write_text("".join(json.dumps({"image_id": i, "species": s}) + "\n" for i, s in fused.items()))
 
     meta = pd.read_csv(args.labels)
