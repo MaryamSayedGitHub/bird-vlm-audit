@@ -23,7 +23,19 @@ CODE = ParagraphStyle("Code", fontName="Courier", fontSize=7.5, leading=9.5,
                       backColor=colors.whitesmoke, borderPadding=4,
                       leftIndent=4, spaceBefore=4, spaceAfter=8)
 CAP = ParagraphStyle("Cap", parent=BODY, fontSize=8, leading=10)
+CELL = ParagraphStyle("Cell", parent=BODY, fontSize=7, leading=8.5)
 
+
+def csv_table(path):
+    df = pd.read_csv(path)
+    f = lambda x: f"{x:.3f}" if isinstance(x, float) else str(x)  # noqa: E731
+    rows = [[Paragraph(escape(clean(str(c))), CELL) for c in df.columns]]
+    rows += [[Paragraph(escape(clean(f(x))), CELL) for x in r] for r in df.itertuples(index=False)]
+    t = Table(rows, colWidths=[17.4 * cm / len(df.columns)] * len(df.columns), repeatRows=1)
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                           ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+                           ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    return t
 
 def clean(s):
     # Built-in PDF fonts only cover Latin-1; replace anything else instead of printing garbage
@@ -61,6 +73,8 @@ def parse(text):
             continue
         if in_code:
             code.append(line)
+        elif line.startswith("@figure ") or line.startswith("@table "):
+            flush(); blocks.append((line.split()[0][1:], line.split(" ", 1)[1].strip()))
         elif line.startswith("## "):
             flush(); blocks.append(("h2", line[3:]))
         elif line.startswith("# "):
@@ -102,6 +116,14 @@ def steps_story():
                 story.append(Spacer(1, 4))
             elif kind == "li":
                 story.append(Paragraph(escape(clean(txt)), LI, bulletText="\u2022"))
+            elif kind in ("figure", "table"):
+                path, _, cap = txt.partition("|")
+                path = path.strip()
+                if not os.path.exists(path):
+                    story.append(Paragraph("[missing: %s]" % escape(path), CAP))
+                    continue
+                item = fit(path, 17 * cm, 9 * cm) if kind == "figure" else csv_table(path)
+                story.append(KeepTogether([item, Paragraph(escape(clean(cap.strip())), CAP), Spacer(1, 8)]))
             elif kind == "code":
                 story.append(Preformatted(clean(wrap_code(txt)), CODE))
     return story

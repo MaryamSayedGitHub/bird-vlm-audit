@@ -1,0 +1,9 @@
+system,subset,n,accuracy,lo,hi
+clip,shared_observer_images,625,0.744,0.698,0.785
+clip,val_v2_observer_clean,536,0.711,0.661,0.76
+specialist (normalised),shared_observer_images,625,0.741,0.697,0.783
+specialist (normalised),val_v2_observer_clean,536,0.713,0.67,0.76
+teammate VLM (prod),shared_observer_images,625,0.856,0.827,0.884
+teammate VLM (prod),val_v2_observer_clean,536,0.815,0.775,0.853
+"fused + synonym fix, teammate VLM",shared_observer_images,625,0.869,0.837,0.898
+"fused + synonym fix, teammate VLM",val_v2_observer_clean,536,0.821,0.783,0.857

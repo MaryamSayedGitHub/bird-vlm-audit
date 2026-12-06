@@ -30,7 +30,9 @@ def load(adapter: str | None = None):
     proc.tokenizer.padding_side = "left"
     quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)
     model = AutoModelForImageTextToText.from_pretrained(CFG["model"], quantization_config=quant,
+                                                        use_kernels=False,
                                                         dtype=torch.bfloat16, device_map="cuda")
+                                                        
     if adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, adapter)

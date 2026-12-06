@@ -1,0 +1,11 @@
+issue,n_affected,status,evidence
+observer_in_both_splits,625,candidate (effect not proven),625 of 1161 val images come from 408 observers that also have train images
+near_duplicate_val_vs_train,152,candidate (pairs not yet reviewed by eye),152 val images have a train image with dHash hamming<=4 (185 pairs); 102 val images at hamming=0; 31 pairs have different species; all pairs are from different observations
+exact_duplicate_files,13,confirmed (same MD5),"6 groups, 13 images, 7 redundant copies; 0 groups cross train/val"
+same_file_two_species_labels,2,confirmed conflict (correct label not yet decided),"1 MD5 group(s) hold the same file with different species labels, so at least one label is wrong"
+duplicate_inside_val,2,confirmed,"1 MD5 group(s) lie entirely in val, so the same photo is scored more than once"
+implausible_dates_before_2008,51,confirmed in metadata (cause unknown; date is user-entered),51 images dated before 2008 (earliest 1965-02-20); 1 of them in val
+seasonal_skew_apr_jul,0,"confirmed distribution, effect not measured",80.0% of images are dated April-July; each other month holds about 279. The app runs all year. Accuracy by season not yet measured
+missing_region,35,confirmed (the VLM does not see region),35 rows without region (34 in train)
+largest_observer_15803,129,"confirmed, low severity",observer 15803 has 129 images (1.2% of data); second largest has 52
+licence_cc_by_nc_and_no_image_link,0,"confirmed, needs a decision","ATTRIBUTION.csv has 5073 rows for 11148 images and no image id; 4808 rows are CC-BY-NC (94.8%). Licence cannot be linked to an image, so commercial use is a legal risk"

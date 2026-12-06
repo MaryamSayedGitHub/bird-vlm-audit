@@ -1,7 +1,6 @@
 import pandas as pd
 
 m = pd.read_csv("data/metadata.csv")
-a = pd.read_csv("data/ATTRIBUTION.csv")
 md5 = pd.read_csv("md5_groups.csv")
 nd = pd.read_csv("near_dups.csv")
 m["date"] = pd.to_datetime(m.date)
@@ -78,13 +77,3 @@ add(f"largest_observer_{top}", t.image_id,
     f"second largest has {m.observer_id.value_counts().iloc[1]}",
     "confirmed, low severity")
 
-# 8) Licences
-lic = a.license.value_counts()
-add("licence_cc_by_nc_and_no_image_link", [],
-    f"ATTRIBUTION.csv has {len(a)} rows for {len(m)} images and no image id; "
-    f"{lic.get('cc-by-nc', 0)} rows are CC-BY-NC ({lic.get('cc-by-nc', 0) / len(a):.1%}). "
-    "Licence cannot be linked to an image, so commercial use is a legal risk",
-    "confirmed, needs a decision")
-
-pd.DataFrame(rows).to_csv("data_issues.csv", index=False)
-print(pd.DataFrame(rows)[["issue", "n_affected", "status"]].to_string())

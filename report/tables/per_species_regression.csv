@@ -1,0 +1,26 @@
+species,n,old_acc,new_acc,old_wrong,new_wrong,acc_delta,app_share,weighted_delta,common_name
+Larus smithsonianus,47,0.511,0.383,0.426,0.617,-0.128,0.15,-0.019,American Herring Gull
+Melospiza lincolnii,45,0.644,0.622,0.311,0.378,-0.022,0.038,-0.001,Lincoln's Sparrow
+Buteo jamaicensis,46,0.978,0.957,0.0,0.043,-0.022,0.016,-0.0,Red-tailed Hawk
+Ardea herodias,47,0.915,0.872,0.085,0.128,-0.043,0.005,-0.0,Great Blue Heron
+Corvus brachyrhynchos,50,0.94,0.94,0.06,0.06,0.0,0.008,0.0,American Crow
+Sturnus vulgaris,48,0.812,0.812,0.167,0.188,0.0,0.008,0.0,European Starling
+Passerculus sandwichensis,46,0.804,0.804,0.13,0.196,0.0,0.11,0.0,Savannah Sparrow
+Cardinalis cardinalis,48,0.958,0.958,0.042,0.042,0.0,0.013,0.0,Northern Cardinal
+Branta canadensis,46,0.913,0.935,0.087,0.065,0.022,0.009,0.0,Canada Goose
+Spinus tristis,48,0.958,1.0,0.042,0.0,0.042,0.006,0.0,American Goldfinch
+Anas platyrhynchos,51,0.941,0.98,0.059,0.02,0.039,0.01,0.0,Mallard
+Haemorhous mexicanus,45,0.8,0.867,0.2,0.133,0.067,0.006,0.0,House Finch
+Junco hyemalis,43,0.814,0.907,0.116,0.093,0.093,0.006,0.001,Dark-eyed Junco
+Zenaida macroura,46,0.804,0.957,0.196,0.043,0.152,0.007,0.001,Mourning Dove
+Poecile atricapillus,46,0.652,0.87,0.283,0.13,0.217,0.007,0.001,Black-capped Chickadee
+Cyanocitta cristata,45,0.778,0.911,0.222,0.089,0.133,0.011,0.002,Blue Jay
+Agelaius phoeniceus,48,0.729,0.917,0.229,0.083,0.188,0.009,0.002,Red-winged Blackbird
+Turdus migratorius,48,0.688,0.917,0.208,0.083,0.229,0.014,0.003,American Robin
+Larus californicus,47,0.702,0.83,0.298,0.17,0.128,0.057,0.007,California Gull
+Leuconotopicus villosus,42,0.071,0.643,0.905,0.357,0.571,0.023,0.013,Hairy Woodpecker
+Melospiza melodia,41,0.805,0.902,0.171,0.098,0.098,0.14,0.014,Song Sparrow
+Passer domesticus,49,0.673,0.816,0.224,0.184,0.143,0.1,0.014,House Sparrow
+Astur cooperii,43,0.0,0.837,0.953,0.163,0.837,0.019,0.016,Cooper's Hawk
+Dryobates pubescens,49,0.041,0.796,0.939,0.204,0.755,0.028,0.021,Downy Woodpecker
+Larus delawarensis,47,0.574,0.702,0.426,0.298,0.128,0.2,0.026,Ring-billed Gull

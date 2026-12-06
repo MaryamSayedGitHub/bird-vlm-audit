@@ -4,4 +4,9 @@ near_dups.csv
 md5_groups.csv
 *.pt
 *.safetensors
+__pycache__/out_test.jsonl
+out/
+weights/dry_run/
+out_test.jsonl
 __pycache__/
+weights/adapter_backup/

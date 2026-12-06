@@ -75,7 +75,41 @@ uv run scripts/list_dup_groups.py
 
 Output: 13 images in 6 MD5 groups, 7 redundant copies. 5 groups are in train only, 1 group (2 images, a crow) is in val only, none cross the split. In 5 of 6 groups the images share one observation_id, so the observation-level split keeps them together.
 
-Analysis: one group is a label conflict. img_00241 (Cyanocitta cristata) and img_00750 (Poecile atricapillus) are the same file from observer 9476 in two different observations, so at least one label is wrong. Both are in train. TODO: open both images and decide which label is correct. The val group counts one photo twice in 1161 images (effect under 0.1 point).
+Analysis: one group is a label conflict. img_00241 (Cyanocitta cristata) and img_00750 (Poecile atricapillus) are the same file from observer 9476 in two different observations, so at least one label is wrong. Both are in train. TODO: open both images and decide which label is correct. The val group counts one photo twice in 1161 images (effect under 0.1 point).## Step 10: Exact-duplicate groups
+
+@table report/tables/issues_summary.csv | All data issues found so far (status shows what is confirmed and what is only a candidate).
+
+Output: 13 images in 6 MD5 groups, none crossing train/val. One group is the same file labelled as two species (img_00241, img_00750).
+
+@figure report/figures/near_dup_hamming.png | Near-duplicate candidates by dHash distance and species agreement. A matching fingerprint is not proof of the same photo.
+
+## Step 11: Licences
+
+@figure report/figures/licences.png | ATTRIBUTION.csv: 4808 of 5073 rows are CC-BY-NC.
+
+Analysis: the file has no image id and 5073 rows for 11148 images, so a licence cannot be linked to an image. Commercial use is a legal risk to be decided, not fixed in code.
+
+## Step 12: Checking the teammate's claims
+
+@figure report/figures/usage_vs_balanced.png | App usage (bars) against the balanced validation set (dashed line).
+
+@figure report/figures/token_prob_reliability.png | The teammate VLM's token_prob is informative; its stated confidence is 0.95 on 1161 of 1161 images.
+
+Analysis: the stated confidence is constant, so the reported ECE of 0.11 only measures the gap between 0.95 and the overall accuracy. With the deployment config (stated, abstain below 0.9) the model never abstains (coverage 100%).
+
+## Step 13: Effect of each problem
+
+@table report/tables/effects_old_val.csv | Accuracy, coverage and wrong suggestions per upload on the original val (1161 images).
+
+@figure report/figures/systems_old_val.png | All systems side by side.
+
+@figure report/figures/observer_leakage.png | Accuracy on val images from observers seen in train vs new observers.
+
+Analysis: synonym normalisation raises the specialist from 66.0% to 72.8% and the fused base system from 70.5% to 77.2%, so the real gap to the teammate fused system is 7.5 points, not 14. The observer effect is about 4 points for the teammate model and 3 points for CLIP and the specialist, with overlapping intervals.
+
+@table report/tables/per_species_regression.csv | Per-species change of the production fused system (n about 46 per species, so single rows are noisy).
+
+@figure report/figures/per_species_weighted_delta.png | Where the production system got better or worse, weighted by app usage.
 ## Next
 
 - TODO: license file (ATTRIBUTION.csv)

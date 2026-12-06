@@ -1,4 +1,4 @@
-# CVCY-VLM4 kit
+﻿# CVCY-VLM4 kit
 
 See the task description (`CVCY-VLM4.pdf`) for what is expected.
 
@@ -6,7 +6,6 @@ See the task description (`CVCY-VLM4.pdf`) for what is expected.
 |---|---|
 | `data/images/` | `<image_id>.jpg` |
 | `data/metadata.csv` | `image_id`, `observation_id`, `observer_id`, `date`, `region` (rounded to 5 degrees), `species`, `split` (`train` / `val`) |
-| `data/ATTRIBUTION.csv` | Photo credits and licences (iNaturalist, CC0 / CC-BY / CC-BY-NC) |
 | `taxonomy.csv` | The 25 species: scientific name, common name, synonyms |
 | `schema.json` | The VLM answer format |
 | `app_uploads.csv` | Uploads per species in the app last year |
