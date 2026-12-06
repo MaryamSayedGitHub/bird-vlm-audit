@@ -10,3 +10,6 @@ weights/dry_run/
 out_test.jsonl
 __pycache__/
 weights/adapter_backup/
+
+__pycache__/
+weights/adapter_backup/
