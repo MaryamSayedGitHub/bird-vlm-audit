@@ -1,6 +1,7 @@
 """QLoRA fine-tune of Qwen3-VL-2B on the observer-disjoint train split (data/split_v2.csv).
 
   python train.py --max-per-class 150 --epochs 1 --out weights/adapter
+  python train.py --per-class configs/per_class_v2.json --out weights/adapter_v2   # more images for confused groups
 
 Target per image: {"species": "<scientific name>"} only.
 """
@@ -23,6 +24,23 @@ from common import load  # noqa: E402
 from my_vlm import prompt_short  # noqa: E402
 
 
+def per_class_counts(path, species: list[str]) -> dict[str, int]:
+    """Read a --per-class JSON file into {scientific name: images}; unknown names are an error, not a silent skip."""
+    spec = {k: v for k, v in json.loads(pathlib.Path(path).read_text(encoding="utf-8")).items() if not k.startswith("_")}
+    default = spec.pop("default", None)
+    tax = pd.read_csv(ROOT / "taxonomy.csv")
+    to_sci = {n.lower(): t.scientific_name for t in tax.itertuples() for n in (t.scientific_name, t.common_name)}
+    counts = {}
+    for name, n in spec.items():
+        if name.lower() not in to_sci:
+            raise SystemExit(f"--per-class: unknown species {name!r}")
+        counts[to_sci[name.lower()]] = int(n)
+    missing = [s for s in species if s not in counts]
+    if missing and default is None:
+        raise SystemExit(f"--per-class: no count and no 'default' for {missing}")
+    return {s: counts.get(s, default) for s in species}
+
+
 def batch_for(proc, image, answer, text):
     user = {"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": text}]}
     full = proc.apply_chat_template([[user, {"role": "assistant", "content": [{"type": "text", "text": answer}]}]],
@@ -42,6 +60,9 @@ def main() -> None:
     ap.add_argument("--accum", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-per-class", type=int, default=0, help="0 = use all")
+    ap.add_argument("--per-class", default=None,
+                    help="JSON file: species (common or scientific name) -> images, plus 'default'; "
+                         "overrides --max-per-class")
     ap.add_argument("--save-every", type=int, default=25, help="optimizer steps")
     ap.add_argument("--resume", action="store_true", help="continue from the last saved checkpoint in --out")
     ap.add_argument("--out", default="weights/adapter")
@@ -51,14 +72,34 @@ def main() -> None:
     torch.manual_seed(a.seed)
     sp = pd.read_csv(ROOT / "data" / "split_v2.csv")
     train = sp[sp.split_v2 == "train"]
-    if a.max_per_class:
+    counts = per_class_counts(a.per_class, sorted(train.species.unique())) if a.per_class else None
+    if counts:
+        parts = []
+        for name, g in train.groupby("species"):
+            if counts[name] > len(g):
+                print(f"warning: {name}: asked {counts[name]}, only {len(g)} available", flush=True)
+            parts.append(g.sample(min(len(g), counts[name]), random_state=a.seed))
+        train = pd.concat(parts)
+    elif a.max_per_class:
         train = pd.concat([g.sample(min(len(g), a.max_per_class), random_state=a.seed)
                            for _, g in train.groupby("species")])
     train = train.reset_index(drop=True)
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
-    (out / "train_args.json").write_text(json.dumps({**vars(a), "n_train_images": len(train)}, indent=2))
+    run_args = {**vars(a), "n_train_images": len(train), "per_class_counts": counts}
+    args_file = out / "train_args.json"
+    if a.resume and args_file.exists():  # a resume must use the same data and settings as the run it continues
+        old = json.loads(args_file.read_text())
+        diff = {k: (old.get(k), v) for k, v in run_args.items() if k != "resume" and old.get(k) != v}
+        if diff:
+            raise SystemExit(f"--resume with different settings than the saved run (saved, now): {diff}")
+    else:
+        args_file.write_text(json.dumps(run_args, indent=2))
     print("training images:", len(train), flush=True)
+    from_ckpt = a.resume and (out / "adapter_config.json").exists()
+    if from_ckpt and not (out / "step.txt").exists():  # checked before the slow model load
+        raise SystemExit(f"--resume: {out / 'step.txt'} missing, so the step of the saved weights is unknown; "
+                         "write it into that file, or train from scratch without --resume")
 
     text = prompt_short()
     proc, model = load()
@@ -67,13 +108,9 @@ def main() -> None:
     model.enable_input_require_grads()
     targets = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
     start_step = 0
-    if a.resume and (out / "adapter_config.json").exists():
+    if from_ckpt:
         model = PeftModel.from_pretrained(model, str(out), is_trainable=True)
-        if (out / "step.txt").exists():
-            start_step = int((out / "step.txt").read_text())
-        else:  # checkpoint from an older run: last multiple of save_every not above the last logged step
-            last = int(pd.read_csv(out / "train_log.csv").step.max())
-            start_step = last // 100 * 100
+        start_step = int((out / "step.txt").read_text())
         print("resuming from step", start_step, flush=True)
     else:
         model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=targets))
