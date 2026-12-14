@@ -3,7 +3,7 @@
   python fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl
 
 DIR must hold <prefix>_clip.jsonl and <prefix>_specialist.jsonl (prefix is found automatically).
-Writes one {"image_id", "species"} per image found in any of the three files; "" means not sure. No labels needed.
+Writes one {"image_id", "species"} per image of the VLM file; "" means not sure. No labels needed.
 """
 import argparse
 import json
@@ -42,24 +42,17 @@ def normalizer(taxonomy_path):
 
 
 def read(path):
-    out, bad = {}, 0
-    for line in pathlib.Path(path).read_text(encoding="utf-8-sig").splitlines():
+    out = {}
+    for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
         if line.strip():
-            try:
-                d = json.loads(line)
-                out[str(d["image_id"])] = d
-            except (json.JSONDecodeError, KeyError, TypeError):
-                bad += 1
-    if bad:
-        print(f"warning: skipped {bad} unreadable line(s) in {path}", file=sys.stderr)
+            d = json.loads(line)
+            out[d["image_id"]] = d
     return out
 
 
-def fuse(clip, spec, vlm, norm, rule="gated", t_vote=0.8, t_solo=0.95, field="token_prob", ids=None):
-    """ids: images to output (default: those of the VLM file); an image missing from a component counts as "" there."""
+def fuse(clip, spec, vlm, norm, rule="gated", t_vote=0.8, t_solo=0.95, field="token_prob"):
     out = {}
-    for i in (vlm if ids is None else ids):
-        v = vlm.get(i, {})
+    for i, v in vlm.items():
         c = norm(clip.get(i, {}).get("species", ""))
         s = norm(spec.get(i, {}).get("species", ""))
         vs = norm(v.get("species", ""))
@@ -104,26 +97,15 @@ def main():
     ap.add_argument("--prefix", default=None)
     ap.add_argument("--taxonomy", default=str(ROOT / "taxonomy.csv"))
     ap.add_argument("--rule", default="gated", choices=["gated", "legacy"])
-    # chosen by nested CV on val_v2 with lam=2 (report/tables/rule_selection_v2.csv); was 0.8 / 0.95
-    ap.add_argument("--t-vote", type=float, default=0.5, help="VLM counts as a vote at this token_prob")
-    ap.add_argument("--t-solo", type=float, default=0.8, help="VLM answers alone at this token_prob")
+    ap.add_argument("--t-vote", type=float, default=0.8)
+    ap.add_argument("--t-solo", type=float, default=0.95)
     ap.add_argument("--labels", default=None, help="optional metadata.csv, only to print accuracy")
-    ap.add_argument("--vlm-ids-only", action="store_true",
-                    help="output only the images in the VLM file (e.g. a VLM run on a val subset); "
-                         "default: every image in any of the three files")
     a = ap.parse_args()
 
     comp = pathlib.Path(a.components)
     norm = normalizer(a.taxonomy)
-    clip, spec, vlm = read(find(comp, "clip", a.prefix)), read(find(comp, "specialist", a.prefix)), read(a.vlm)
-    # default: one line per image seen by any component, so an image the VLM missed still gets a line
-    ids = list(vlm) if a.vlm_ids_only else list(vlm) + sorted((set(clip) | set(spec)) - set(vlm))
-    for name, d in (("clip", clip), ("specialist", spec), ("vlm", vlm)):
-        missing = len(set(ids) - set(d))
-        if missing:
-            print(f"warning: {name} is missing {missing} of {len(ids)} images; they count as not sure there",
-                  file=sys.stderr)
-    fused = fuse(clip, spec, vlm, norm, a.rule, a.t_vote, a.t_solo, ids=ids)
+    fused = fuse(read(find(comp, "clip", a.prefix)), read(find(comp, "specialist", a.prefix)), read(a.vlm),
+                 norm, a.rule, a.t_vote, a.t_solo)
     pathlib.Path(a.out).write_text("".join(json.dumps({"image_id": i, "species": s}) + "\n" for i, s in fused.items()),
                                    encoding="utf-8")
     n_sure = sum(1 for s in fused.values() if s)
