@@ -74,13 +74,14 @@ I checked the 11,148 images (25 species) for anything that would make validation
 </tr>
 <tr>
 <td><img src="docs/figures/months.png" alt="Images per month"></td>
-<td><img src="docs/figures/licences.png" alt="Licences"></td>
+
 </tr>
 </table>
 
 **Near-duplicates: the same photo in validation (left) and in training (right).** These are the 12 closest pairs (dHash distance 0). By eye, all 12 are the same photo, so validation is partly a test the model has already seen.
 
-![Near-duplicates](docs/figures/ex_near_duplicates.jpg)
+<img width="1592" height="856" alt="ex_near_duplicates" src="https://github.com/user-attachments/assets/12e05b1b-70a3-4689-b4ed-6800e7764213" />
+
 
 **Exact duplicates** (same file, byte for byte; 6 groups, 13 images, none crossing train and validation):
 
