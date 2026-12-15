@@ -105,8 +105,8 @@ def main():
     ap.add_argument("--taxonomy", default=str(ROOT / "taxonomy.csv"))
     ap.add_argument("--rule", default="gated", choices=["gated", "legacy"])
     # chosen by nested CV on val_v2 with lam=2 (report/tables/rule_selection_v2.csv); was 0.8 / 0.95
-    ap.add_argument("--t-vote", type=float, default=0.5, help="VLM counts as a vote at this token_prob")
-    ap.add_argument("--t-solo", type=float, default=0.8, help="VLM answers alone at this token_prob")
+    ap.add_argument("--t-vote", type=float, default=0.8, help="VLM counts as a vote at this token_prob")
+    ap.add_argument("--t-solo", type=float, default=0.95, help="VLM answers alone at this token_prob")
     ap.add_argument("--labels", default=None, help="optional metadata.csv, only to print accuracy")
     ap.add_argument("--vlm-ids-only", action="store_true",
                     help="output only the images in the VLM file (e.g. a VLM run on a val subset); "

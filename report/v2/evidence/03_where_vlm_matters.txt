@@ -1,0 +1,27 @@
+== 1) CLIP vs specialist on 536 val_v2 images (VLM matters only outside 'agree')
+                 n  agreed_answer_right  step50_right  teammate_right  v2_right
+case                                                                           
+agree          343                0.936         0.860           0.927     0.907
+both_not_sure   15                  NaN         0.267           0.200     0.333
+disagree       101                  NaN         0.545           0.634     0.713
+one_not_sure    77                  NaN         0.494           0.675     0.610
+hard images (not 'agree'): 193 = 36%
+
+== 2) calibration: accuracy inside each token_prob bin
+-- step50
+bin       [0.0, 0.5)  [0.5, 0.8)  [0.8, 0.9)  [0.9, 0.95)  [0.95, 0.99)  [0.99, 1.0)
+n            107.000     142.000      23.000       21.000        57.000      186.000
+accuracy       0.224       0.627       0.913        0.857         0.965        0.995
+-- teammate
+bin       [0.0, 0.5)  [0.5, 0.8)  [0.8, 0.9)  [0.9, 0.95)  [0.95, 0.99)  [0.99, 1.0)
+n             80.000     106.000      36.000       27.000        67.000      220.000
+accuracy       0.288       0.708       0.861        0.889         0.985        0.991
+-- v2
+bin       [0.0, 0.5)  [0.5, 0.8)  [0.8, 0.9)  [0.9, 0.95)  [0.95, 0.99)  [0.99, 1.0)
+n             97.000      99.000      34.000       28.000        65.000      213.000
+accuracy       0.351       0.687       0.912        0.964         0.969        0.995
+
+== 3) hard images: does the VLM reach the thresholds, and is it right then?
+  step50    right overall 0.503 | p>=0.8: answers 0.27 of hard, right 0.887 | p>=0.95: answers 0.20 of hard, right 0.949
+  teammate  right overall 0.617 | p>=0.8: answers 0.39 of hard, right 0.893 | p>=0.95: answers 0.27 of hard, right 0.942
+  v2        right overall 0.642 | p>=0.8: answers 0.37 of hard, right 0.944 | p>=0.95: answers 0.23 of hard, right 0.956

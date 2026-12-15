@@ -1,0 +1,28 @@
+== 1) VLM alone, accuracy on 536 val_v2 images
+                              step50  teammate     v2
+all                            0.731     0.815  0.812
+hard (193)                     0.503     0.617  0.642
+gulls                          0.279     0.574  0.603
+sparrows                       0.507     0.687  0.746
+woodpeckers                    0.727     0.659  0.659
+gulls on hard                  0.231     0.513  0.615
+other species (357 img)        0.860     0.905  0.882
+non-gull called gull (count)   4.000     0.000  2.000
+
+== 2) whole system, gated rule t_vote=0.8 t_solo=0.95 (thresholds NOT re-tuned)
+                          step50  teammate     v2
+accuracy                   0.681     0.715  0.713
+coverage                   0.728     0.769  0.759
+wrong_per_upload           0.047     0.054  0.047
+error_when_answering       0.064     0.070  0.061
+usage_w_accuracy           0.491     0.557  0.532
+usage_w_wrong_per_upload   0.095     0.111  0.094
+gull accuracy              0.279     0.353  0.353
+
+== 3) paired bootstrap, difference per image
+  accuracy       v2 - step50: +0.032 [95% CI +0.015, +0.049]
+  wrong / upload v2 - step50: +0.000 [95% CI -0.006, +0.006]
+  accuracy       v2 - teammate: -0.002 [95% CI -0.015, +0.011]
+  wrong / upload v2 - teammate: -0.007 [95% CI -0.015, -0.002]
+
+warning: the boosted groups were chosen on this val_v2, so the v2 numbers may be somewhat optimistic

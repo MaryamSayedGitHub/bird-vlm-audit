@@ -1,0 +1,15 @@
+PASS  new plan: 4440 images
+      STOP: setup done, model not loaded
+PASS  old way still works: --max-per-class 50 -> 1250
+      STOP: setup done, model not loaded
+PASS  typo in species name is an error
+      --per-class: unknown species 'Ring-biled Gull'
+PASS  --resume without step.txt stops before the model loads
+      --resume: C:\Users\MARYAM~1\AppData\Local\Temp\train_selftest_vmrcgip9\run\step.txt missing, so the step of the saved weights is unknown; write it into that fil
+PASS  --resume with a different learning rate stops
+      --resume with different settings than the saved run (saved, now): {'lr': (0.0001, 0.0002)}
+PASS  --resume with the same settings goes on
+      STOP: setup done, model not loaded
+
+per-species counts of the new plan: min 120, max 360, sum 4440
+6/6 passed (temporary files in C:\Users\MARYAM~1\AppData\Local\Temp\train_selftest_vmrcgip9)

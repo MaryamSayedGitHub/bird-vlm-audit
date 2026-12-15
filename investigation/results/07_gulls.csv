@@ -1,0 +1,69 @@
+image_id,true,clip,spec,vlm,token_prob,fused,outcome,why
+img_00023,HG,-,-,CA,0.352,-,not sure,VLM wrong
+img_00091,RB,RB,RB,RB,0.871,RB,right,clip=spec agree (right)
+img_00467,CA,CA,CA,RB,0.968,CA,right,clip=spec agree (right)
+img_00689,CA,CA,CA,CA,0.606,CA,right,clip=spec agree (right)
+img_00792,RB,RB,-,RB,0.66,-,not sure,VLM right but p<0.8 (no vote)
+img_01471,CA,CA,CA,HG,0.569,CA,right,clip=spec agree (right)
+img_01596,HG,HG,HG,HG,0.842,HG,right,clip=spec agree (right)
+img_01709,CA,CA,CA,HG,0.501,CA,right,clip=spec agree (right)
+img_01757,CA,CA,CA,CA,0.716,CA,right,clip=spec agree (right)
+img_01934,RB,CA,RB,RB,0.98,RB,right,VLM right & sure
+img_02506,HG,HG,HG,HG,0.528,HG,right,clip=spec agree (right)
+img_02721,HG,RB,RB,RB,0.418,RB,WRONG,clip=spec agree (WRONG)
+img_02854,HG,HG,HG,HG,0.907,HG,right,clip=spec agree (right)
+img_03000,CA,CA,CA,CA,0.699,CA,right,clip=spec agree (right)
+img_03171,RB,RB,RB,RB,0.684,RB,right,clip=spec agree (right)
+img_03290,HG,CA,CA,CA,0.545,CA,WRONG,clip=spec agree (WRONG)
+img_03548,CA,CA,CA,CA,0.411,CA,right,clip=spec agree (right)
+img_03670,RB,-,CA,RB,0.879,-,not sure,"VLM right, p 0.8-0.95, no partner"
+img_04484,HG,HG,CA,CA,0.476,-,not sure,VLM wrong
+img_04521,HG,HG,CA,CA,0.603,-,not sure,VLM wrong
+img_04665,CA,CA,HG,Mallard,0.998,Mallard,WRONG,VLM wrong
+img_04930,CA,CA,HG,CA,0.387,-,not sure,VLM right but p<0.8 (no vote)
+img_04953,CA,CA,HG,CA,0.577,-,not sure,VLM right but p<0.8 (no vote)
+img_05138,RB,CA,CA,RB,0.575,CA,WRONG,clip=spec agree (WRONG)
+img_05162,RB,CA,RB,CA,0.51,-,not sure,VLM wrong
+img_05303,HG,HG,HG,CA,0.634,HG,right,clip=spec agree (right)
+img_05324,HG,CA,HG,HG,0.89,HG,right,"VLM right, p 0.8-0.95, no partner"
+img_05376,HG,HG,HG,CA,0.534,HG,right,clip=spec agree (right)
+img_05498,HG,CA,CA,HG,0.583,CA,WRONG,clip=spec agree (WRONG)
+img_05559,HG,CA,CA,CA,0.514,CA,WRONG,clip=spec agree (WRONG)
+img_05782,HG,HG,Dark-eyed Ju,RB,0.28,-,not sure,VLM wrong
+img_05902,CA,CA,CA,CA,0.503,CA,right,clip=spec agree (right)
+img_06092,CA,RB,CA,CA,0.558,-,not sure,VLM right but p<0.8 (no vote)
+img_06151,HG,CA,RB,RB,0.402,-,not sure,VLM wrong
+img_06426,HG,-,Canada Goose,HG,0.35,-,not sure,VLM right but p<0.8 (no vote)
+img_06726,RB,CA,CA,CA,0.473,CA,WRONG,clip=spec agree (WRONG)
+img_06860,RB,CA,CA,RB,0.682,CA,WRONG,clip=spec agree (WRONG)
+img_06865,RB,RB,Great Blue H,Great Blue H,0.782,-,not sure,VLM wrong
+img_06925,CA,CA,-,CA,0.608,-,not sure,VLM right but p<0.8 (no vote)
+img_06975,CA,CA,HG,CA,0.464,-,not sure,VLM right but p<0.8 (no vote)
+img_06984,HG,HG,HG,HG,0.465,HG,right,clip=spec agree (right)
+img_07336,HG,CA,HG,HG,0.826,HG,right,"VLM right, p 0.8-0.95, no partner"
+img_07382,RB,-,Great Blue H,RB,0.363,-,not sure,VLM right but p<0.8 (no vote)
+img_07771,RB,-,Great Blue H,Canada Goose,0.331,-,not sure,VLM wrong
+img_07799,RB,CA,HG,CA,0.162,-,not sure,VLM wrong
+img_07856,HG,CA,HG,HG,0.558,-,not sure,VLM right but p<0.8 (no vote)
+img_07941,CA,CA,HG,CA,0.524,-,not sure,VLM right but p<0.8 (no vote)
+img_07951,HG,CA,CA,CA,0.535,CA,WRONG,clip=spec agree (WRONG)
+img_08114,HG,CA,HG,HG,0.81,HG,right,"VLM right, p 0.8-0.95, no partner"
+img_08261,CA,CA,Downy Woodpe,American Rob,0.149,-,not sure,VLM wrong
+img_08563,RB,CA,RB,RB,0.988,RB,right,VLM right & sure
+img_08695,HG,HG,-,HG,0.516,-,not sure,VLM right but p<0.8 (no vote)
+img_08833,RB,CA,CA,CA,0.422,CA,WRONG,clip=spec agree (WRONG)
+img_08990,HG,CA,CA,CA,0.446,CA,WRONG,clip=spec agree (WRONG)
+img_09209,RB,CA,RB,RB,0.752,-,not sure,VLM right but p<0.8 (no vote)
+img_09360,RB,RB,Mallard,RB,0.493,-,not sure,VLM right but p<0.8 (no vote)
+img_09573,RB,CA,RB,CA,0.344,-,not sure,VLM wrong
+img_09643,HG,CA,HG,HG,0.482,-,not sure,VLM right but p<0.8 (no vote)
+img_09755,CA,CA,CA,CA,0.77,CA,right,clip=spec agree (right)
+img_09883,CA,RB,CA,RB,0.448,-,not sure,VLM wrong
+img_10008,RB,RB,RB,RB,0.525,RB,right,clip=spec agree (right)
+img_10172,RB,CA,American Cro,RB,0.741,-,not sure,VLM right but p<0.8 (no vote)
+img_10235,HG,CA,RB,HG,0.447,-,not sure,VLM right but p<0.8 (no vote)
+img_10719,RB,CA,RB,CA,0.632,-,not sure,VLM wrong
+img_10768,HG,HG,HG,HG,0.635,HG,right,clip=spec agree (right)
+img_10917,CA,-,CA,CA,0.458,-,not sure,VLM right but p<0.8 (no vote)
+img_11138,HG,-,-,Savannah Spa,0.219,-,not sure,VLM wrong
+img_11141,HG,CA,HG,HG,0.582,-,not sure,VLM right but p<0.8 (no vote)

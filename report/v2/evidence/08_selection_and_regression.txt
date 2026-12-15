@@ -1,0 +1,22 @@
+== A) nested CV, lam=2.0: thresholds chosen on 4 folds, scored on the 5th
+        vlm  nested_accuracy  nested_coverage  nested_wrong_per_upload  nested_error_when_answering  fixed_0.8_0.95_accuracy  fixed_wrong_per_upload
+0    step50            0.688            0.754                    0.065                        0.087                    0.681                   0.047
+1  teammate            0.774            0.851                    0.076                        0.090                    0.715                   0.054
+2        v2            0.769            0.834                    0.065                        0.078                    0.713                   0.047
+  step50    thresholds per fold: [(0.5, 0.95), (0.9, 0.95), (0.5, 0.9), (0.8, 0.95), (0.9, 0.999)]
+  teammate  thresholds per fold: [(0.5, 0.8), (0.5, 0.8), (0.5, 0.8), (0.5, 0.8), (0.5, 0.9)]
+  v2        thresholds per fold: [(0.5, 0.8), (0.5, 0.8), (0.5, 0.8), (0.5, 0.9), (0.5, 0.9)]
+
+== B) paired bootstrap, per image (95% CI of the difference)
+  nested accuracy   v2 - step50: +0.080 [95% CI +0.056, +0.106]
+  nested wrong/upl  v2 - step50: +0.000 [95% CI -0.013, +0.013]
+  nested accuracy   v2 - teammate: -0.006 [95% CI -0.022, +0.011]
+  nested wrong/upl  v2 - teammate: -0.011 [95% CI -0.024, +0.000]
+  nested accuracy   teammate - step50: +0.086 [95% CI +0.060, +0.114]
+  nested wrong/upl  teammate - step50: +0.011 [95% CI -0.006, +0.028]
+  v2 nested - v2 fixed 0.8/0.95, accuracy: +0.056 [95% CI +0.037, +0.076]
+
+== C) the deployed teammate model: abstention setting vs wrong suggestions (VLM alone, val_v2)
+  distinct stated confidence values on val_v2: [np.float64(0.95)]
+  deployed: stated, abstain below 0.9: coverage 1.000, accuracy 0.815, wrong per upload 0.185, error when answering 0.185
+  config:   token_prob, abstain below 0.99: coverage 0.410, accuracy 0.407, wrong per upload 0.004, error when answering 0.009

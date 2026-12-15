@@ -16,12 +16,23 @@ See the task description (`CVCY-VLM4.pdf`) for what is expected.
 
 Each component line is `{"image_id", "species", ...}`, with `"species": ""` meaning "not sure".
 
-Quick start (GPU with 6-8 GB):
+Quick start (GPU with 8 GB, model at most 2B parameters):
 
 ```bash
-python fusion/fuse.py --vlm components/val_base_vlm.jsonl --out /tmp/base.jsonl
-python vlm/predict.py --images data/images --out /tmp/vlm.jsonl --adapter teammate/adapter
+uv run python predict.py --images data/images --out out/vlm.jsonl --adapter weights/adapter_v2
+uv run python fuse.py --components components --vlm out/vlm.jsonl --out out/final.jsonl
 ```
+
+`predict.py` writes one VLM answer per image. `fuse.py` (root) combines it with the CLIP and specialist predictions
+and is the file that runs on the hidden set. `fusion/fuse.py` is an older copy with a different rule; do not use it.
+
+## Which adapter
+
+- `weights/adapter_v2/`: **the adapter to use.** Finished: 4,440 training images, 555 steps. Trained on the observer-disjoint `split_v2`.
+- `weights/adapter/` (v1): **not finished.** It stopped at step 50 of a planned 156, and its log is damaged. Kept for reference only.
+- `teammate/adapter/`: the teammate's model. Its stated confidence is always 0.95, so its `abstain_below` setting never abstains.
+
+Numbers and the full history are in `PROGRESS.md`.
 
 The CLIP and specialist components are given as predictions only; their models are not part of the kit.
 
@@ -29,11 +40,15 @@ The CLIP and specialist components are given as predictions only; their models a
 
 - `report/model_results_report.pdf`: model results, threshold choice, why users see more wrong suggestions.
 - `report/progress_report_.pdf`: data audit (duplicates, near-duplicate images, issues in `data_issues.csv`).
-- `weights/adapter/`: my LoRA adapter (about 175 optimizer steps).
+- `PROGRESS.md`: the full order of work, every number with its source file, and what is still open.
+
+Commands used to build the v2 adapter and the submission (run from the project root):
 
 ```
 uv run python split.py --out data/split_v2.csv
-uv run python train.py --max-per-class 50 --out weights/adapter
-uv run python predict.py --images data/images --ids data/val_v2_ids.txt --out out/val_v2_mine.jsonl
-uv run python fusion/fuse.py --vlm out/val_v2_mine.jsonl --out out/fused.jsonl --min-prob 0.6
+uv run python train.py --per-class configs/per_class_v2.json --out weights/adapter_v2
+uv run python predict.py --images data/images --ids data/val_v2_ids.txt --adapter weights/adapter_v2 --out out/val_v2_adapter_v2.jsonl
+uv run python fuse.py --components components --vlm out/val_v2_adapter_v2.jsonl --out out/fused.jsonl
 ```
+
+Note: `fuse.py` defaults are `--t-vote 0.8 --t-solo 0.95`, the values used for the evaluation in `PROGRESS.md`.

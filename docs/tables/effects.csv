@@ -1,0 +1,28 @@
+subset,system,n,coverage,accuracy,acc_95ci,wrong_per_upload,wrong_95ci,acc_usage_weighted,wrong_usage_weighted
+old_val,clip,1161,0.904,0.729,0.698-0.759,0.176,0.151-0.202,0.542,0.336
+old_val,specialist (raw names),1161,0.909,0.66,0.624-0.693,0.249,0.218-0.279,0.608,0.298
+old_val,specialist (normalised),1161,0.909,0.728,0.695-0.762,0.181,0.156-0.206,0.649,0.257
+old_val,base VLM (prod),1161,0.289,0.245,0.214-0.278,0.043,0.030-0.057,0.128,0.064
+old_val,teammate VLM (prod),1161,1.0,0.837,0.811-0.863,0.163,0.137-0.189,0.735,0.265
+old_val,"fused legacy, base VLM",1161,0.972,0.705,0.672-0.739,0.267,0.237-0.298,0.642,0.321
+old_val,"fused legacy, teammate VLM",1161,1.0,0.847,0.820-0.872,0.153,0.128-0.180,0.743,0.257
+old_val,"fused + synonym fix, base VLM",1161,0.972,0.772,0.742-0.800,0.2,0.174-0.225,0.683,0.28
+old_val,"fused + synonym fix, teammate VLM",1161,1.0,0.847,0.819-0.873,0.153,0.127-0.181,0.743,0.257
+val_v2_observer_clean,clip,536,0.897,0.711,0.661-0.760,0.187,0.148-0.226,0.541,0.3
+val_v2_observer_clean,specialist (raw names),536,0.903,0.631,0.581-0.684,0.272,0.226-0.322,0.612,0.296
+val_v2_observer_clean,specialist (normalised),536,0.903,0.713,0.670-0.760,0.19,0.154-0.229,0.654,0.254
+val_v2_observer_clean,base VLM (prod),536,0.287,0.244,0.200-0.290,0.043,0.025-0.064,0.125,0.058
+val_v2_observer_clean,teammate VLM (prod),536,1.0,0.815,0.775-0.853,0.185,0.147-0.225,0.729,0.271
+val_v2_observer_clean,"fused legacy, base VLM",536,0.976,0.683,0.638-0.732,0.293,0.248-0.342,0.66,0.313
+val_v2_observer_clean,"fused legacy, teammate VLM",536,1.0,0.823,0.783-0.859,0.177,0.141-0.217,0.72,0.28
+val_v2_observer_clean,"fused + synonym fix, base VLM",536,0.976,0.763,0.719-0.806,0.213,0.174-0.254,0.701,0.272
+val_v2_observer_clean,"fused + synonym fix, teammate VLM",536,1.0,0.821,0.783-0.857,0.179,0.143-0.217,0.717,0.283
+shared_observer_images,clip,625,0.91,0.744,0.698-0.785,0.166,0.134-0.201,0.532,0.365
+shared_observer_images,specialist (raw names),625,0.914,0.685,0.635-0.734,0.229,0.192-0.267,0.62,0.277
+shared_observer_images,specialist (normalised),625,0.914,0.741,0.697-0.783,0.173,0.141-0.203,0.662,0.235
+shared_observer_images,base VLM (prod),625,0.29,0.246,0.210-0.288,0.043,0.026-0.061,0.135,0.073
+shared_observer_images,teammate VLM (prod),625,1.0,0.856,0.827-0.884,0.144,0.116-0.173,0.74,0.26
+shared_observer_images,"fused legacy, base VLM",625,0.968,0.723,0.676-0.771,0.245,0.204-0.281,0.649,0.313
+shared_observer_images,"fused legacy, teammate VLM",625,1.0,0.867,0.837-0.896,0.133,0.104-0.163,0.761,0.239
+shared_observer_images,"fused + synonym fix, base VLM",625,0.968,0.779,0.737-0.818,0.189,0.155-0.222,0.691,0.271
+shared_observer_images,"fused + synonym fix, teammate VLM",625,1.0,0.869,0.837-0.898,0.131,0.102-0.163,0.762,0.238

@@ -1,0 +1,49 @@
+VLM: step50 (val_v2_mine.jsonl); fused with the gated rule t_vote=0.8 t_solo=0.95
+
+== per species (sorted by app usage)
+                         n  hard  hard_share  fused_acc  fused_wrong  vlm_on_hard  usage_%
+species                                                                                   
+Ring-billed Gull        21    14        0.67       0.14         0.19         0.07    20.00
+American Herring Gull   28    15        0.54       0.25         0.21         0.00    15.00
+Song Sparrow             6     2        0.33       0.67         0.00         1.00    14.00
+Savannah Sparrow        14     4        0.29       0.64         0.07         0.75    11.00
+House Sparrow           18    10        0.56       0.78         0.00         0.60    10.00
+California Gull         19    10        0.53       0.47         0.05         0.80     5.67
+Lincoln's Sparrow       29    19        0.66       0.38         0.00         0.05     3.78
+Downy Woodpecker        17     9        0.53       0.18         0.35         0.67     2.84
+Hairy Woodpecker        27    12        0.44       0.52         0.04         0.67     2.27
+Cooper's Hawk           32    13        0.41       0.72         0.03         1.00     1.89
+Red-tailed Hawk         32     7        0.22       0.78         0.00         0.71     1.62
+American Robin          16     4        0.25       0.75         0.06         0.00     1.42
+Northern Cardinal       24     6        0.25       0.96         0.00         0.83     1.26
+Blue Jay                19     5        0.26       0.84         0.05         0.60     1.14
+Mallard                 26     3        0.12       0.96         0.04         1.00     1.03
+Canada Goose            22     4        0.18       0.91         0.00         0.75     0.95
+Red-winged Blackbird    16     9        0.56       0.50         0.00         0.67     0.87
+European Starling       27    13        0.48       0.70         0.04         0.62     0.81
+American Crow           22     3        0.14       0.91         0.00         0.33     0.76
+Mourning Dove           21     4        0.19       0.95         0.00         0.75     0.71
+Black-capped Chickadee  24    12        0.50       0.75         0.00         0.75     0.67
+House Finch             18     3        0.17       0.83         0.00         0.33     0.63
+American Goldfinch      14     2        0.14       0.86         0.00         0.00     0.60
+Dark-eyed Junco         23     6        0.26       0.74         0.04         0.17     0.57
+Great Blue Heron        21     4        0.19       0.86         0.00         0.25     0.54
+
+top 6 species = 76% of uploads
+
+== fused system, every species equal: accuracy 0.681, wrong per upload 0.047
+== fused system, usage-weighted:      accuracy 0.491, wrong per upload 0.095
+
+== step50's most common mistakes on hard images (true -> said)
+   13  American Herring Gull -> California Gull
+    9  Ring-billed Gull -> California Gull
+    7  Lincoln's Sparrow -> Savannah Sparrow
+    4  Lincoln's Sparrow -> Song Sparrow
+    4  Lincoln's Sparrow -> Dark-eyed Junco
+    3  Downy Woodpecker -> Hairy Woodpecker
+    2  European Starling -> House Finch
+    2  Hairy Woodpecker -> Downy Woodpecker
+    2  American Crow -> Cooper's Hawk
+    2  Dark-eyed Junco -> Song Sparrow
+    2  European Starling -> Mallard
+    2  Great Blue Heron -> California Gull
