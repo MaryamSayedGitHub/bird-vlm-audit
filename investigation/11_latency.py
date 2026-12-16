@@ -1,7 +1,7 @@
 """Latency and GPU memory of the v2 adapter at batch sizes 1, 4 and 8 (prints only; writes no files).
 
 Run from the project root:  .venv\\Scripts\\python.exe investigation\\11_latency.py
-Per-image time = batch wall time / images in the batch. Uses vlm/common.py exactly as predict.py does.
+Per-image time = batch wall time / images in the batch. Uses my_vlm.py exactly as predict.py does.
 Note: the first 48 ids of data/val_v2_ids.txt, after one warm-up call. Not a p50 over a random sample.
 """
 import pathlib
@@ -10,14 +10,12 @@ import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "vlm"))
 sys.path.insert(0, str(ROOT))
 
 import torch
 from PIL import Image
 
-from common import generate, load
-from my_vlm import prompt_short
+from my_vlm import generate, load, prompt_short
 
 proc, model = load(str(ROOT / "weights" / "adapter_v2"))
 ids = (ROOT / "data" / "val_v2_ids.txt").read_text().split()[:48]

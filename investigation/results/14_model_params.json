@@ -1,0 +1,33 @@
+{
+  "qwen3_vl_2b": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+    "licence": "apache-2.0",
+    "total": 2127532032,
+    "parts": {
+      "language": 1720574976,
+      "vision": 406957056
+    }
+  },
+  "qwen3_5_2b": {
+    "model": "Qwen/Qwen3.5-2B",
+    "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "licence": "apache-2.0",
+    "total": 2274069824,
+    "parts": {
+      "language": 1881825088,
+      "vision": 331416576,
+      "mtp (not loaded)": 60828160
+    }
+  },
+  "minicpm_v4_7_1b": {
+    "model": "openbmb/MiniCPM-V-4.7-1B",
+    "revision": "ad9bf379feb71204c888b22923d63322452407f9",
+    "licence": "apache-2.0",
+    "total": 1554476272,
+    "parts": {
+      "language": 1032176960,
+      "vision": 522299312
+    }
+  }
+}

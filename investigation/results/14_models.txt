@@ -1,0 +1,2 @@
+2026-12-16 03:17 qwen3_vl_2b: dev n=500: accuracy 0.744; names not in the list 1; at token_prob >= 0.8 coverage 0.542, error 0.015; batch 8: p50 0.56 s, p90 0.64 s per image; peak allocated 2.71 GiB, reserved 3.23 GiB
+2026-12-16 03:38 qwen3_5_2b: smoke test done: step 3/3, 1.6 min in this session, peak allocated 5.02 GiB; the full run would take about 69 min

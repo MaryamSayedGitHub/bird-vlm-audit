@@ -17,9 +17,8 @@ import pandas as pd
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "vlm"))
 sys.path.insert(0, str(ROOT))
-from common import generate, load, normalise  # noqa: E402
+from my_vlm import generate, load, normalise  # noqa: E402
 
 BATCH = 8
 DEV_IDS = ROOT / "investigation" / "results" / "13_dev_ids.txt"
@@ -51,7 +50,7 @@ def main():
         chunk = ids[k:k + BATCH]
         imgs = [Image.open(ROOT / "data" / "images" / f"{i}.jpg").convert("RGB") for i in chunk]
         for i, r in zip(chunk, generate(proc, model, imgs, text, max_new_tokens=40)):
-            rows.append({"image_id": i, "species": normalise(r["parsed"].get("species", "")),
+            rows.append({"image_id": i, "species": r["species"],
                          "token_prob": round(r["token_prob"], 4), "raw": r["raw"]})
     elapsed = time.time() - t0
     pred_path = adapter / "dev_predictions.jsonl"

@@ -15,7 +15,7 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "investigation"), str(ROOT / "vlm"), str(ROOT)]
+sys.path[:0] = [str(ROOT / "investigation"), str(ROOT)]
 from evalkit import RESULTS, Val  # noqa: E402
 
 V2_PRED = ROOT / "out" / "val_v2_adapter_v2.jsonl"
@@ -39,7 +39,7 @@ def verdict(ci):
 def predict(adapter: pathlib.Path, ids: list[str], out: pathlib.Path) -> None:
     import torch
     from PIL import Image
-    from common import generate, load, normalise
+    from my_vlm import generate, load
     text = (adapter / "prompt.txt").read_text(encoding="utf-8")
     proc, model = load(str(adapter))
 
@@ -56,7 +56,7 @@ def predict(adapter: pathlib.Path, ids: list[str], out: pathlib.Path) -> None:
         res = generate(proc, model, [open_rgb(i) for i in chunk], text, max_new_tokens=40)
         per_image += [(time.perf_counter() - t) / len(chunk)] * len(chunk)
         for i, r in zip(chunk, res):
-            rows.append({"image_id": i, "species": normalise(r["parsed"].get("species", "")),
+            rows.append({"image_id": i, "species": r["species"],
                          "token_prob": round(r["token_prob"], 4), "raw": r["raw"]})
         if k % 80 == 0:
             print(f"{k + len(chunk)}/{len(ids)}", flush=True)

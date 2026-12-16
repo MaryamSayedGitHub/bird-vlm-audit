@@ -3,6 +3,7 @@
 #
 #   .venv\Scripts\python.exe v3\16_training_targets.py
 # Writes investigation\results\14_training_targets.txt
+# Needs teammate\field_marks.json from the assignment, which is not in this project.
 
 import json
 import pathlib

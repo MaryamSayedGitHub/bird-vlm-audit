@@ -24,10 +24,8 @@ from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_t
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "vlm"))
 sys.path.insert(0, str(ROOT))
-from common import load  # noqa: E402
-from my_vlm import prompt_short  # noqa: E402
+from my_vlm import load, prompt_short  # noqa: E402
 
 DEV_IDS = ROOT / "investigation" / "results" / "13_dev_ids.txt"
 VAL_IDS = ROOT / "data" / "val_v2_ids.txt"

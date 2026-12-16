@@ -32,7 +32,7 @@ Every number below comes from the file in the "Source" column. Paths are relativ
    Source: `investigation/results/08_selection_and_regression.txt` (section B)
 
 6. **Teammate's deployed setting was the problem.** The teammate's model writes `"confidence": 0.95` for every image (1 distinct value on val_v2). The "stated, abstain below 0.9" setting therefore never abstains: 1.000 coverage and 18.5% wrong per upload. The `token_prob ≥ 0.99` setting gives 0.4% wrong per upload with 41% coverage.
-   Source: `investigation/results/08_selection_and_regression.txt` (section C), `teammate/deploy.yaml`, `vlm/config.yaml`
+   Source: `investigation/results/08_selection_and_regression.txt` (section C), `teammate/deploy.yaml` and `vlm/config.yaml` of the assignment (not in this project)
 7. **Fusion.** Gated rule in `fuse.py`: a VLM vote counts at `token_prob ≥ t_vote`; the VLM answers alone at `token_prob ≥ t_solo`. Gulls are the hardest group.
    Source: `fuse.py`, `investigation/results/07_gulls.txt`
 8. **Hidden-set dry run (phase 2, 2026-12-15, delivery thresholds 0.8/0.95).** `predict.py` and `fuse.py` ran on 22 fake hidden images with no label reads: 8/8 checks passed. On 21 labelled val copies: answered 14, right 13, wrong 1, not sure 7. Small sample, not an accuracy estimate. The old 0.5/0.8 run (answered 18, right 15, wrong 3) is superseded.
@@ -53,6 +53,8 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 17. **Claims, data effects and training targets measured (2026-12-16).** Every claim of the teammate, the effect of each data problem, and what extra training targets teach. Audit counts measured again and all match.
    - Source: `docs/NUMBERS.md` sections 19, 20 and 21
 18. **Final report built (2026-12-16).** `docs/final/final_report.pdf`, 5 pages (limit 8).
+19. **Own model and training code (2026-12-16).** `my_vlm.py` and the loop in `train.py` were written again; `vlm/` is not needed any more. Same results in every CPU check, and the same answers on 40 of 40 images with the real model on the GPU.
+   - Source: `docs/NUMBERS.md` section 23
 
 ## 2. Key numbers and where they come from
 
@@ -81,7 +83,7 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 - **Leakage claim in the teammate's notes is not verified.** The teammate wrote "no leakage" by observation_id. Observer overlap (625 of 1161 old-val images) was found in step 7 of `report/steps.md`. split_v2 fixes this by observer, but the teammate's numbers are on the old split.
 - **Usage assumption.** The task says the hidden test is scored the way the app is used. Reading this as weights from `app_uploads.csv` is my interpretation.
 - **Duplicate label conflict.** `img_00241` (Cyanocitta cristata) and `img_00750` (Poecile atricapillus) are the same file with two labels (`report/steps.md`, step 10). Not yet resolved.
-- **Training target is species only.** `train.py` line 138 trains `{"species": ...}`. The teammate's target also contained a fixed confidence 0.95 and field marks. Confidence comes from `token_prob`, not from training. Explained in `docs/final/final_report.md` section 3. No version with extra targets has been trained.
+- **Training target is species only.** `train.py` trains `{"species": ...}`. The teammate's target also contained a fixed confidence 0.95 and field marks. Confidence comes from `token_prob`, not from training. Explained in `docs/final/final_report.md` section 3. No version with extra targets has been trained.
 - **Gulls.** Main loss is the gate (correct VLM answers with token_prob < 0.8 are dropped), and CLIP+specialist agreement on wrong gull answers (10 images, VLM right in 3 of them). A guard was tested but is not in `fuse.py` (optimistic: wrong per upload 4.7% → 3.5%; `docs/NUMBERS.md` section 11). v3 did not fix gulls either (system 36.8% vs 35.3%).
 - **More data did not beat v2.** v2 and v3 give the same species on 478 of 536 val_v2 images and are both wrong on 82.
 - **val_v2 has been used many times.** Do not tune anything else on it.

@@ -116,7 +116,7 @@ The stated confidence has one distinct value on val_v2: 0.95 (for all 536 images
 
 ## 10. Phase 2 measurements (2026-12-15)
 
-**Latency and GPU memory** (`weights/adapter_v2`, 4-bit nf4 base with bf16 compute, `vlm/common.py`, one image per call, `max_new_tokens=40`, first 60 ids of `data/val_v2_ids.txt`, after one warm-up call):
+**Latency and GPU memory** (`weights/adapter_v2`, 4-bit nf4 base with bf16 compute, `vlm/common.py` of the assignment, replaced by `my_vlm.py` on 2026-12-16, one image per call, `max_new_tokens=40`, first 60 ids of `data/val_v2_ids.txt`, after one warm-up call):
 - p50 **5.064 s**, p90 6.004 s, max 6.821 s (n = 60)
 - peak allocated 1.80 GiB, peak reserved 1.88 GiB (`torch.cuda`); GPU RTX 5060 Laptop, total 7.96 GiB
 - Measured with a one-off script that is not in the project. Use `investigation/11_latency.py` (below) to reproduce latency.
@@ -370,3 +370,34 @@ licence rows: 5073; non-commercial 4808 (94.8%); values {'cc-by-nc': 4808, 'cc-b
 ```
 
 All counts match the README, the report and `data_issues.csv`. The 185 near-duplicate pairs are exactly the pairs in `near_dups.csv`.
+
+## 22. Parameter counts from the weight files (2026-12-16)
+
+Command: `.venv\Scripts\python.exe v3\models\count_params.py` (no GPU, reads only the file headers on Hugging Face). Source: `investigation/results/14_model_params.json`.
+
+| Model | Total | Language | Vision | Not loaded | Licence |
+|---|---|---|---|---|---|
+| Qwen/Qwen3-VL-2B-Instruct (v2) | 2,127,532,032 | 1,720,574,976 | 406,957,056 | 0 | Apache-2.0 |
+| Qwen/Qwen3.5-2B | 2,274,069,824 | 1,881,825,088 | 331,416,576 | 60,828,160 | Apache-2.0 |
+| openbmb/MiniCPM-V-4.7-1B | 1,554,476,272 | 1,032,176,960 | 522,299,312 | 0 | Apache-2.0 |
+
+The "2B" in a model name is rounded. The limit of 2B is read here as the published model size, because the task names Qwen3-VL-2B-Instruct itself. By the exact count only MiniCPM-V-4.7-1B is below 2 billion.
+
+## 23. My own model and training code against the assignment's code (2026-12-16)
+
+`my_vlm.py` and the training loop in `train.py` were written again, so that the project does not need `vlm/`. Checked on the CPU with one-off scripts that are not in the project:
+
+| Check | Result |
+|---|---|
+| Prompt text | identical |
+| Training photos, order and settings, 4 settings of `train.py` | identical (4,440 photos for v2) |
+| Training inputs and labels of one photo | identical |
+| Training a tiny random Qwen3-VL, 12 steps | same loss, largest LoRA weight difference 0.0 |
+| `predict.py` with that tiny model, 36 photos | output files identical |
+| `token_prob` on 1,211 saved and made-up answers | 0 differences |
+| Species name, all saved answers of the fine-tuned models | 0 differences |
+| Species name, saved answers of the base model | 44 of 1,161 differ: the answer was cut before the JSON closed. The old code gave "", the new code reads the name |
+
+The saved results in this file do not depend on the last row, because no evaluation of the base model uses `my_vlm.py`: `v3/14_claims_and_data.py` reads the saved answers with its own code.
+
+**With the real model on the GPU (adapter v2, first 40 val_v2 images): same answer text 40 of 40, largest `token_prob` difference 0.0000.** 1.20 s per image, includes batching. Command: `.venv\Scripts\python.exe v3\19_check_same_answers.py`. Source: `investigation/results/14_same_answers.txt`.

@@ -1,0 +1,13 @@
+{
+  "name": "qwen3_vl_2b",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "n": 500,
+  "accuracy": 0.744,
+  "not_in_list": 1,
+  "coverage_0.8": 0.542,
+  "error_0.8": 0.014760147601476014,
+  "p50_s": 0.562156275000234,
+  "p90_s": 0.6412556249997579,
+  "peak_allocated_gib": 2.711923122406006,
+  "peak_reserved_gib": 3.228515625
+}

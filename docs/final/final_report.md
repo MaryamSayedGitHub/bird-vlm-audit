@@ -80,7 +80,7 @@ Affected ids are in `data_issues.csv`. The effect is measured on the original va
 
 This is not a controlled test, because the two adapters saw different image lists. I did not train an adapter with field marks written for each photo.
 
-**Constraints.** 2B parameters. RTX 5060 Laptop, 8 GB: p50 0.58 to 0.72 s per image at batch 8 (two runs), peak 2.70 GiB allocated. One image at a time takes 3.1 to 3.5 s, so the 2 s limit holds only with batches.
+**Constraints.** The weight files hold 2.13B parameters: 1.72B language, 0.41B vision. I read the limit of 2B as the published model size, because the task itself names this model. RTX 5060 Laptop, 8 GB: p50 0.58 to 0.72 s per image at batch 8 (two runs), peak 2.70 GiB allocated. One image at a time takes 3.1 to 3.5 s, so the 2 s limit holds only with batches.
 
 ## 4. What to ship
 
@@ -151,7 +151,7 @@ uv run python fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl
 | Summary, 4, 5 | `v3/13_delivery_numbers.py`, `v3/11_usage_final.py` | `14_delivery_numbers.txt`, `14_usage_final.txt` |
 | 1, 2 | `v3/14_claims_and_data.py` | `14_claims_and_data.txt` |
 | 2 (sizes) | `v3/18_audit_counts.py` | `14_audit_counts.txt` |
-| 3 | `v3/16_training_targets.py`, `investigation/03`, `06`, `11` | `14_training_targets.txt`, `03_*.txt`, `06_*.txt` |
+| 3 | `v3/16_training_targets.py`, `v3/models/count_params.py`, `investigation/03`, `06`, `11` | `14_training_targets.txt`, `14_model_params.json`, `03_*.txt`, `06_*.txt` |
 | 4 (tuning), 6 | `v3/10_smart_fusion.py`, commands in `v3/README.md` | `14_fusion_tuning.txt`, `13_dev_*.txt`, `14_final_eval.txt`, `12_improvements.txt` |
 | Figures | `v3/15_error_examples.py` | `14_error_examples.csv` |
 

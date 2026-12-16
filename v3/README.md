@@ -75,6 +75,10 @@ Needs a separate environment with `wandb` installed and a W&B login. Only number
 .venv\Scripts\python.exe v3\16_training_targets.py
 ```
 
+## Other models
+
+A short comparison with Qwen3.5-2B and MiniCPM-V-4.7-1B: see [`models/README.md`](models/README.md).
+
 ## 7. Data-audit counts and the report (CPU)
 
 Count the data problems again from the images and the metadata (about 30 seconds), and build `docs/final/final_report.pdf` from `docs/final/final_report.md`:

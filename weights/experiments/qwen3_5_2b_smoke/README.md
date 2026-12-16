@@ -1,8 +1,8 @@
 ---
-base_model: Qwen/Qwen3-VL-2B-Instruct
+base_model: Qwen/Qwen3.5-2B
 library_name: peft
 tags:
-- base_model:adapter:Qwen/Qwen3-VL-2B-Instruct
+- base_model:adapter:Qwen/Qwen3.5-2B
 - lora
 - transformers
 ---
@@ -203,4 +203,4 @@ Carbon emissions can be estimated using the [Machine Learning Impact calculator]
 [More Information Needed]
 ### Framework versions
 
-- PEFT 0.21.2
+- PEFT 0.22.0

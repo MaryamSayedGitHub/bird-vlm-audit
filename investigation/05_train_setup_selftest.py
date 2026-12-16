@@ -22,13 +22,13 @@ STOP = "STOP: setup done, model not loaded"
 
 def child(argv):
     """Run train.py with the model loader replaced by a stop."""
-    sys.path[:0] = [str(ROOT), str(ROOT / "vlm")]
-    import common  # vlm/common.py
+    sys.path[:0] = [str(ROOT)]
+    import my_vlm
 
     def stop(*_a, **_k):
         raise SystemExit(STOP)
 
-    common.load = stop
+    my_vlm.load = stop
     sys.argv = [str(ROOT / "train.py")] + argv
     runpy.run_path(str(ROOT / "train.py"), run_name="__main__")
 

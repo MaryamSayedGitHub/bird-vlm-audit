@@ -43,7 +43,7 @@ flowchart LR
 
 ## 2. How to run
 
-GPU with 8 GB, model at most 2B parameters. From the project root:
+GPU with 8 GB. From the project root:
 
 ```bash
 uv run python split.py --near-dups near_dups.csv --out data/split_v2.csv
@@ -72,7 +72,7 @@ uv run python fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl
 | 1 | `docs/final/final_report.pdf` | The final report |
 | 2 | `README.md` | The full story and the commands |
 | 3 | `split.py`, `train.py`, `predict.py`, `fuse.py` | The pipeline: the four entry points |
-| | `my_vlm.py`, `vlm/common.py` | The prompt; model loading, generation and `token_prob`. Used by `train.py` and `predict.py` |
+| | `my_vlm.py` | Everything that touches the model: prompt, loading, training example, generation and `token_prob`. Used by `train.py` and `predict.py` |
 | | `configs/per_class_v2.json` | Training images per species for v2 |
 | | `weights/adapter_v2/` | **The shipped adapter.** `weights/adapter/` (v1) is unfinished and not used |
 | 4 | `data_issues.csv`, `near_dups.csv`, `md5_groups.csv` | Data problems with ids and evidence; the duplicate lists behind them |
@@ -86,7 +86,9 @@ uv run python fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Work log, in order |
 | `report/` | Data-audit log (`steps.md`) with its tables and figures |
 
-Given with the assignment: `CVCY-VLM4.pdf`, `data/`, `components/`, `teammate/`, `vlm/`, `app_uploads.csv`, `taxonomy.csv`, `schema.json`.
+Given with the assignment: `CVCY-VLM4.pdf`, `data/`, `components/`, `app_uploads.csv`, `taxonomy.csv`, `schema.json`.
+
+The assignment also had the teammate's code, `teammate/` and `vlm/`. It is not in this project. The idea of `token_prob` comes from that code, where the deployed setting did not use it; `my_vlm.py` is my own version and gives the same answers (check in [`docs/NUMBERS.md`](docs/NUMBERS.md), section 23). Only `v3/16_training_targets.py` still needs a file from there, `teammate/field_marks.json`: copy it from the assignment to run that script again.
 
 ## 3. Step 1: data audit
 
@@ -211,7 +213,7 @@ Restoring the old confidence setting alone does **not** help: when the VLM absta
 
 ## 6. Step 4: fine-tuning my VLM
 
-- **Model:** Qwen3-VL-2B-Instruct, 4-bit QLoRA (r=16), language-model layers only, vision tower frozen. Within the 2B limit.
+- **Model:** Qwen3-VL-2B-Instruct, 4-bit QLoRA (r=16), language-model layers only, vision tower frozen. The weight files hold 2.13B parameters (1.72B language, 0.41B vision; `v3/models/count_params.py`). I read the 2B limit as the published model size, because the task itself names this model.
 - **Data:** 4,440 images with more examples for the hard groups (gulls 360 per species, sparrows and woodpeckers 240, others 120) from `configs/per_class_v2.json`.
 - **Training:** 555 optimizer steps, 1 epoch, 61 minutes. Mean loss 0.117 (steps 1 to 50) down to 0.050 (steps 451 to 550).
 - **Target:** the species name only. Confidence comes from `token_prob`, not from the text.
@@ -389,6 +391,7 @@ All commands run from the project root on saved predictions, without the GPU, un
 | Data-audit counts (Section 3) | `v3\18_audit_counts.py` | `14_audit_counts.txt` |
 | Claims and effect of data problems (Sections 3, 4, 5) | `v3\14_claims_and_data.py` | `14_claims_and_data.txt` |
 | Training targets (Section 6) | `v3\16_training_targets.py` | `14_training_targets.txt` |
+| Parameter count (Section 6) | `v3\models\count_params.py` | `14_model_params.json` |
 | Error examples (Sections 5, 8) | `v3\15_error_examples.py` | `14_error_examples.csv` |
 | VLM alone by group (Section 6) | `investigation\06_compare_vlms.py` | `06_compare_vlms.txt` |
 | Training log of v2 (Section 6) | `investigation\02_check_training.py` | `02_check_training.txt` |

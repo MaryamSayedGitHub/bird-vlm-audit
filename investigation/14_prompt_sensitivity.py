@@ -4,7 +4,7 @@
 
 The adapter was trained with my_vlm.prompt_short(). A different wording is a train/test mismatch, so this is a
 SENSITIVITY check: a big drop means the answers depend on the exact wording. It is not a proposal to ship
-the new wording. Greedy decoding (do_sample=False) is already used in vlm/common.py; the species list is already
+the new wording. Greedy decoding (do_sample=False) is already used in my_vlm.py; the species list is already
 in the prompt, so these are the only prompt levers without training.
 
 Writes the predictions to --pred-out (not to out/ or weights/), and appends the summary to
@@ -18,7 +18,6 @@ import time
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "vlm"))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "investigation"))
 
@@ -27,9 +26,8 @@ import json  # noqa: E402
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from common import generate, load, normalise  # noqa: E402
 from evalkit import RESULTS, Val, paired_bootstrap  # noqa: E402
-from my_vlm import prompt_short  # noqa: E402
+from my_vlm import generate, load, prompt_short  # noqa: E402
 
 BATCH = 8
 
@@ -57,7 +55,7 @@ def main():
         imgs = [Image.open(ROOT / "data" / "images" / f"{i}.jpg").convert("RGB") for i in ids]
         res = generate(proc, model, imgs, text, max_new_tokens=40)
         for i, r in zip(ids, res):
-            rows.append({"image_id": i, "species": normalise(r["parsed"].get("species", "")),
+            rows.append({"image_id": i, "species": r["species"],
                          "token_prob": round(r["token_prob"], 4), "raw": r["raw"]})
         if k % 80 == 0:
             print(f"{k + len(ids)}/{len(v.ids)} ({time.time() - t0:.0f} s)", flush=True)

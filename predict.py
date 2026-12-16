@@ -19,10 +19,9 @@ import time
 import torch
 from PIL import Image
 
+from my_vlm import generate, load, prompt_short
+
 ROOT = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "vlm"))
-from common import generate, load, normalise  # noqa: E402
-from my_vlm import prompt_short  # noqa: E402
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
 
@@ -90,7 +89,7 @@ def main() -> None:
         rows = []
         for image_id, r in zip(chunk_ids, res):
             tp = round(r["token_prob"], 4)
-            rows.append({"image_id": image_id, "species": normalise(r["parsed"].get("species", "")),
+            rows.append({"image_id": image_id, "species": r["species"],
                          "confidence": tp, "token_prob": tp, "raw": r["raw"]})
         return rows
 
