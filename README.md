@@ -2,6 +2,8 @@
 
 A bird-identification app combines three components: CLIP, a species specialist and a small VLM (Qwen3-VL-2B-Instruct). After the teammate fine-tuned the VLM, validation accuracy went up but **users reported more wrong suggestions**. This repo shows what went wrong, how the data was audited, how I fine-tuned my own VLM, and how the final system was chosen.
 
+**Final report (PDF):** [`docs/final/final_report.pdf`](docs/final/final_report.pdf)
+
 > Every number below comes from [`docs/NUMBERS.md`](docs/NUMBERS.md), which gives the file, date and command behind each one. Numbers that are not confirmed are listed in the section "Not confirmed" and are not used as facts.
 
 ## 1. The result in short
@@ -63,17 +65,28 @@ uv run python fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl
 - `fuse.py` (root) is the file that runs on the hidden set.
 - Each output line is `{"image_id", "species"}`, with `"species": ""` meaning "not sure".
 
-| Path | Content |
+### Project map
+
+| Read in this order | Path | Content |
+|---|---|---|
+| 1 | `docs/final/final_report.pdf` | The final report |
+| 2 | `README.md` | The full story and the commands |
+| 3 | `split.py`, `train.py`, `predict.py`, `fuse.py` | The pipeline: the four entry points |
+| | `my_vlm.py`, `vlm/common.py` | The prompt; model loading, generation and `token_prob`. Used by `train.py` and `predict.py` |
+| | `configs/per_class_v2.json` | Training images per species for v2 |
+| | `weights/adapter_v2/` | **The shipped adapter.** `weights/adapter/` (v1) is unfinished and not used |
+| 4 | `data_issues.csv`, `near_dups.csv`, `md5_groups.csv` | Data problems with ids and evidence; the duplicate lists behind them |
+
+| Evidence, open when needed | Content |
 |---|---|
-| `split.py`, `train.py`, `predict.py`, `fuse.py`, `my_vlm.py` | The pipeline |
-| `data_issues.csv` | Data problems found (ids, issue, evidence) |
-| `weights/adapter_v2/` | The adapter to use (finished). `weights/adapter/` (v1) is unfinished: kept for reference |
-| `investigation/` | Evaluation scripts and their results in `investigation/results/` |
-| `v3/` | Later experiments and checks: prompt, learning rate, more data, thresholds, claims, error examples. Commands in `v3/README.md`. Not needed to run the system |
-| `docs/NUMBERS.md` | All final numbers with their sources |
-| `docs/figures/`, `docs/tables/` | Figures and tables used below |
-| `report/`, `docs/details/` | Reports and the data-audit log (`steps.md`) |
-| `PROGRESS.md` | Full order of work and open items |
+| `v3/` | Scripts for the final numbers, the thresholds, the claims and the later experiments. Commands in [`v3/README.md`](v3/README.md) |
+| `investigation/` | Earlier evaluation scripts and the shared code `evalkit.py`. Guide in [`investigation/README.md`](investigation/README.md) |
+| `investigation/results/` | Output of every script |
+| [`docs/NUMBERS.md`](docs/NUMBERS.md) | Every number with its file, date and command |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Work log, in order |
+| `report/` | Data-audit log (`steps.md`) with its tables and figures |
+
+Given with the assignment: `CVCY-VLM4.pdf`, `data/`, `components/`, `teammate/`, `vlm/`, `app_uploads.csv`, `taxonomy.csv`, `schema.json`.
 
 ## 3. Step 1: data audit
 
@@ -373,6 +386,7 @@ All commands run from the project root on saved predictions, without the GPU, un
 | Delivered system, v2 against teammate and v3 (Sections 1, 7, 8) | `v3\13_delivery_numbers.py` | `14_delivery_numbers.txt` |
 | Thresholds 0.7 / 0.8 against 0.8 / 0.95 and the deployed system (Sections 1, 7) | `v3\11_usage_final.py` (runs once) | `14_usage_final.txt` |
 | Choice of thresholds on 358 images (Section 7) | `v3\10_smart_fusion.py` | `14_fusion_tuning.txt` |
+| Data-audit counts (Section 3) | `v3\18_audit_counts.py` | `14_audit_counts.txt` |
 | Claims and effect of data problems (Sections 3, 4, 5) | `v3\14_claims_and_data.py` | `14_claims_and_data.txt` |
 | Training targets (Section 6) | `v3\16_training_targets.py` | `14_training_targets.txt` |
 | Error examples (Sections 5, 8) | `v3\15_error_examples.py` | `14_error_examples.csv` |
@@ -382,15 +396,16 @@ All commands run from the project root on saved predictions, without the GPU, un
 | Prompt, learning rate, v3 (Section 6; GPU) | see `v3/README.md` | `13_dev_*.txt`, `14_final_eval.txt` |
 | Speed and memory (Section 6; GPU) | `investigation\11_latency.py` | printed only |
 | Hidden-set dry run (Section 9; GPU) | `v3\12_hidden_check.py` | `14_hidden_set_check.txt` |
+| Final report PDF | `v3\17_build_report.py` | `docs/final/final_report.pdf` |
 
 Run each with `.venv\Scripts\python.exe <script>`. **Warning:** `investigation\04`, `06` and `07` use the current defaults of `fuse.py`. Their saved whole-system results were made with 0.8 / 0.95; a new run overwrites them with 0.7 / 0.8. The VLM-alone numbers do not change.
 
 ## 11. Assignment checklist
 
-| Task | Status |
-|---|---|
-| 1. Users or numbers? (regression) | Done: Section 5, with every claim checked and example images |
-| 2. Make the data trustworthy | Done: effects in Section 3; label conflict (`img_00241` / `img_00750`) still undecided |
-| 3. Fine-tune my own VLM | Done: v2 trained, v3 compared, effect of extra targets measured with the teammate's adapter (Section 6) |
-| 4. Decide (components, rule, thresholds) | Done: thresholds chosen on 358 separate images; optimism discussed in Section 7 |
-| 5. Limits | Done: Section 8 with examples, Section 9 with the monitoring plan |
+| Task | Answer | README | Main script | Result in `investigation/results/` |
+|---|---|---|---|---|
+| 1. Users or numbers? | Done: both are partly right; every claim checked | Section 5 | `v3/14_claims_and_data.py` | `14_claims_and_data.txt` |
+| 2. Make the data trustworthy | Done: effects measured, new split; label conflict (`img_00241` / `img_00750`) still undecided | Sections 3, 4 | `split.py`, `v3/18_audit_counts.py` | `14_audit_counts.txt`, `14_claims_and_data.txt` |
+| 3. Fine-tune my own VLM | Done: v2 shipped, v3 compared, effect of extra targets measured with the teammate's adapter | Section 6 | `train.py`, `v3/16_training_targets.py` | `14_training_targets.txt`, `14_final_eval.txt` |
+| 4. Decide | Done: thresholds chosen on 358 separate images; optimism discussed | Section 7 | `fuse.py`, `v3/10_smart_fusion.py`, `v3/13_delivery_numbers.py` | `14_fusion_tuning.txt`, `14_usage_final.txt`, `14_delivery_numbers.txt` |
+| 5. Limits | Done: error examples and a monitoring plan | Sections 8, 9 | `v3/15_error_examples.py` | `14_error_examples.csv` |

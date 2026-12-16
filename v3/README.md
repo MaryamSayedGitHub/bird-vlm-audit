@@ -1,6 +1,6 @@
 # v3: experiments to improve the system
 
-Scripts for the prompt, learning-rate, full-training and fusion experiments. The delivered system does not need them: it uses `weights/adapter_v2` and `fuse.py` (0.7 / 0.8). Results are in `docs/NUMBERS.md` sections 12 to 18.
+Scripts for the prompt, learning-rate, full-training and fusion experiments. The delivered system does not need them: it uses `weights/adapter_v2` and `fuse.py` (0.7 / 0.8). Results are in `docs/NUMBERS.md` sections 12 to 21.
 
 Run all commands from the project root. Each training run is saved in `weights/experiments/<name>/`. Use the GPU for one job at a time.
 
@@ -73,4 +73,12 @@ Needs a separate environment with `wandb` installed and a W&B login. Only number
 .venv\Scripts\python.exe v3\14_claims_and_data.py
 .venv\Scripts\python.exe v3\15_error_examples.py
 .venv\Scripts\python.exe v3\16_training_targets.py
+```
+
+## 7. Data-audit counts and the report (CPU)
+
+Count the data problems again from the images and the metadata (about 30 seconds), and build `docs/final/final_report.pdf` from `docs/final/final_report.md`:
+```
+.venv\Scripts\python.exe v3\18_audit_counts.py
+.venv\Scripts\python.exe v3\17_build_report.py
 ```

@@ -40,7 +40,7 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 9. **Latency fixed by batching (phase 2, 2026-12-15).** Batch 1 is slow (p50 3.1–3.5 s; an earlier 5.06 s run included output_scores). The cause is per-token overhead, not quantization: the bf16 model is just as slow at batch 1. At the default batch 8 (`predict.py --batch 8`), p50 is **0.58–0.72 s per image**, and end-to-end `predict.py` gives 0.82 s per image. Batch 8 gives the same species as batch 1 on 16/16 test images; token_prob differs by at most 0.028. Peak GPU memory 2.70 GiB allocated, 3.43 GiB reserved (GPU: 7.96 GiB).
    Source: `docs/NUMBERS.md` section 10; `investigation/11_latency.py` (new, prints only).
 10. **Scripts 09 and 10 updated (phase 2).** Thresholds in `investigation/09_figures.py` and `investigation/10_build_report.py` changed from 0.5/0.8 to 0.8/0.95. Not run, because they write into `report/`. The report itself (`report/`) was not changed.
-11. **Drafts (phase 2).** New files `docs/final/README_draft.md` and `docs/final/final_report_draft.md`. Numbers only from `docs/NUMBERS.md`. Drafts, not final.
+11. **Drafts (phase 2).** New files `docs/final/README_draft.md` and `docs/final/final_report_draft.md`. Replaced by `README.md` and `docs/final/final_report.pdf`; moved to an archive outside the project on 2026-12-16.
 12. **Phase 3: prompt and learning-rate experiments (2026-12-15).** Dev set of 500 training images, 1,000 training images per run. Prompts: orig 74.4%, short 74.6%, expert 74.2%. Learning rates: 5e-5 71.8%, 1e-4 74.4% (the orig run), 2e-4 75.0%. No clear difference, so the final training kept the v2 settings (prompt orig, lr 1e-4, rank 16).
    - Source: `docs/NUMBERS.md` sections 12 and 13, `investigation/results/13_dev_*.txt`
 13. **Phase 3: full training, adapter_v3 (finished 2026-12-16).** 10,092 images, 1,261 steps, about 5.5 h, max 82 C. Dev accuracy 87.4% (+13.0 points [+9.6, +16.4] against the 1,000-image run). Dev shares observers with the v3 training list; the gain is the same on the 192 dev images without a shared observer.
@@ -50,6 +50,9 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 15. **`predict.py` default adapter changed to `weights/adapter_v2`.** No other change in the file.
 16. **Fusion thresholds changed to 0.7 / 0.8 (2026-12-16).** Chosen on 358 images outside val_v2. Usage-weighted on val_v2: accuracy 53.2% → 58.2%, wrong per upload 9.4% → 11.3%, error when answering 15.0% → 16.3%. A fusion rule with CLIP and specialist scores was clearly worse and is rejected. Older numbers in this file at 0.8 / 0.95 are the previous setting.
    - Source: `docs/NUMBERS.md` sections 17 and 18
+17. **Claims, data effects and training targets measured (2026-12-16).** Every claim of the teammate, the effect of each data problem, and what extra training targets teach. Audit counts measured again and all match.
+   - Source: `docs/NUMBERS.md` sections 19, 20 and 21
+18. **Final report built (2026-12-16).** `docs/final/final_report.pdf`, 5 pages (limit 8).
 
 ## 2. Key numbers and where they come from
 
@@ -76,9 +79,9 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 - **Small groups.** Gull and woodpecker groups have 44–68 val images; single-species numbers can move by several points by chance.
 - **v1 adapter is incomplete and its log is damaged.** Do not report it as a 175-step model.
 - **Leakage claim in the teammate's notes is not verified.** The teammate wrote "no leakage" by observation_id. Observer overlap (625 of 1161 old-val images) was found in step 7 of `report/steps.md`. split_v2 fixes this by observer, but the teammate's numbers are on the old split.
-- **Usage assumption.** Usage weighting assumes the hidden test follows the app's uploads (`app_uploads.csv`). The task text does not say this.
+- **Usage assumption.** The task says the hidden test is scored the way the app is used. Reading this as weights from `app_uploads.csv` is my interpretation.
 - **Duplicate label conflict.** `img_00241` (Cyanocitta cristata) and `img_00750` (Poecile atricapillus) are the same file with two labels (`report/steps.md`, step 10). Not yet resolved.
-- **Training target is species only.** `train.py` line 138 trains `{"species": ...}`. The teammate's target also contained a fixed confidence 0.95 and field marks. Confidence comes from `token_prob`, not from training. Explained in `docs/final/final_report_draft.md` section 4. No version with extra targets has been trained.
+- **Training target is species only.** `train.py` line 138 trains `{"species": ...}`. The teammate's target also contained a fixed confidence 0.95 and field marks. Confidence comes from `token_prob`, not from training. Explained in `docs/final/final_report.md` section 3. No version with extra targets has been trained.
 - **Gulls.** Main loss is the gate (correct VLM answers with token_prob < 0.8 are dropped), and CLIP+specialist agreement on wrong gull answers (10 images, VLM right in 3 of them). A guard was tested but is not in `fuse.py` (optimistic: wrong per upload 4.7% → 3.5%; `docs/NUMBERS.md` section 11). v3 did not fix gulls either (system 36.8% vs 35.3%).
 - **More data did not beat v2.** v2 and v3 give the same species on 478 of 536 val_v2 images and are both wrong on 82.
 - **val_v2 has been used many times.** Do not tune anything else on it.
@@ -93,20 +96,16 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 - **Statistics:** paired bootstrap per image (95% CI of differences). Source: `investigation/results/06_compare_vlms.txt`, `08_selection_and_regression.txt`.
 - **Calibration check:** accuracy per token_prob bin. Source: `investigation/results/03_where_vlm_matters.txt`.
 
-## 5. Report consistency (found 2026-12-15, not yet fixed)
+## 5. Archived files (2026-12-16)
 
-- `report/v2/final_report_v2.md` says the submission default is 0.5/0.8. `fuse.py` defaults are now 0.8/0.95. The 0.5/0.8 numbers are an in-sample what-if from `07_gulls.txt`, not a chosen setting. `report/` is frozen, so this stays until the team agrees to change it; the new draft is in `docs/final/`.
-- The same report says "usage-weighted accuracy 66.5%". No result file has this number (`06` shows 53.2% at fixed thresholds). Undocumented until found.
-- `final_report_v2.md` and `investigation/08` mention `scripts/select_rule.py`, which moved to `_old/scripts/`.
-- The old `final_report.pdf`, `model_results_report.pdf` and `progress_report.pdf` (byte-identical, outdated) were moved to an archive outside the project.
+Outdated or duplicate files were moved, not deleted, to an archive outside the project: all earlier reports and drafts, the old task list and index, `_old/`, `docs/details/`, the two scripts that built the previous report (`investigation/09_figures.py`, `10_build_report.py`), and figures and tables that no document uses (the originals stay in `report/`). The earlier reports recommended 0.5/0.8 and gave a usage-weighted accuracy of 66.5% that no result file supports.
 
 ## 6. Docs
 
-- `docs/NUMBERS.md`: the only source for numbers in README and the report. Each number has its file, date and command. Section 8 lists unconfirmed numbers; section 10 has phase 2 measurements; sections 12 to 15 have the v3 experiments and the final comparison.
-- `docs/TASKS.md`: the 5 assignment tasks, deliverables and constraints, with status and what is missing.
-- `docs/INDEX.md`: problem → number → technique → files.
-- `docs/final/`: README and final report drafts (phase 2), plus copies of the final report.
-- `docs/details/`, `docs/figures/`, `docs/tables/`: copies of the report files (originals in `report/` untouched).
+- `docs/final/final_report.pdf`: the final report, built by `v3/17_build_report.py` from `final_report.md`.
+- `docs/NUMBERS.md`: the source for all numbers in the README and the report. Sections 12 to 21 have the v3 experiments, the fusion tuning, the delivered system, the teammate's claims, the training targets and the audit counts.
+- `docs/figures/`, `docs/tables/`: files shown in the README and the report.
+- The project map and the task checklist are in `README.md`, sections 2 and 11.
 
 ## 7. Decisions
 
@@ -121,8 +120,8 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 2. Decide the duplicate label conflict (`img_00241` / `img_00750`) by opening both images.
 3. Decide whether to train a version with extra targets (confidence/field marks) or keep species only.
 4. Gull fix: decide whether the gate should be relaxed for gulls, then re-run `07_gulls.py`.
-5. Update `docs/TASKS.md` and `docs/final/README_draft.md`: they still have older statuses.
-6. Review the drafts in `docs/final/` against `docs/NUMBERS.md` and decide what goes into the final report.
+5. Done: the outdated task list, index and drafts were moved to the archive.
+6. Done: the final report is built. Remaining: author review before submission.
 
 ## 9. Scripts and how to run them
 
@@ -130,4 +129,3 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 - Non-GPU checks: `investigation/02` to `08`. They write to `investigation/results/` (overwrites!).
 - GPU: `investigation/01_hidden_set_check.py`, `predict.py`.
 - v3 experiments: commands in order in `v3/README.md`. `v3/07_final_eval.py` refuses to run again once its result file exists.
-- `investigation/09_figures.py` and `10_build_report.py` write into `report/`. Do not run them without checking first.

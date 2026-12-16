@@ -23,16 +23,17 @@ show = lambda s: v.common.get(s, s)
 
 
 def grid(idx, pred, vlm, prob, title, path):
-    fig, axes = plt.subplots(2, 4, figsize=(13, 10))
+    fig, axes = plt.subplots(2, 4, figsize=(10, 6.6))
     for ax in axes.flat:
         ax.axis("off")
+        ax.set_anchor("NW")  # labels start at the same height in a row
     for ax, k in zip(axes.flat, idx):
         ax.imshow(Image.open(ROOT / "data" / "images" / f"{v.ids[k]}.jpg").convert("RGB"))
         ax.set_title(f"{v.ids[k]}\ntrue: {show(v.y[k])}\nsystem: {show(pred[k])}\nCLIP: {show(v.c[k])}\nspecialist: {show(v.s[k])}\n"
-                     f"VLM: {show(vlm[k])} ({prob[k]:.2f})", fontsize=8, loc="left")
-    fig.suptitle(title, fontsize=11)
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.83, bottom=0.01, hspace=0.45, wspace=0.08)
-    fig.savefig(path, dpi=110)
+                     f"VLM: {show(vlm[k])} ({prob[k]:.2f})", fontsize=8.5, loc="left")
+    fig.suptitle(title, fontsize=10)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.78, bottom=0.01, hspace=0.5, wspace=0.06)
+    fig.savefig(path, dpi=160)
     plt.close(fig)
     return pd.DataFrame({"figure": path.name, "image_id": [v.ids[k] for k in idx], "true": [show(v.y[k]) for k in idx],
                          "system": [show(pred[k]) for k in idx], "clip": [show(v.c[k]) for k in idx],

@@ -111,8 +111,8 @@ The stated confidence has one distinct value on val_v2: 0.95 (for all 536 images
 
 ## 9. Known stale items
 
-- `investigation/09_figures.py` and `10_build_report.py`: **changed in phase 2** to T_VOTE = 0.8, T_SOLO = 0.95 (code only; not run in the project, because they write into `report/`).
-- `report/v2/final_report_v2.md` still says the recommended thresholds are 0.5/0.8 and gives the 66.5% number (section 8). **Not changed** (`report/` is frozen). The new draft is in `docs/final/`.
+- `investigation/09_figures.py` and `10_build_report.py` built the previous report. They were moved to an archive outside the project on 2026-12-16; the current report is built by `v3/17_build_report.py`.
+- The previous report (`report/v2/final_report_v2.md`) said the recommended thresholds are 0.5/0.8 and gave the 66.5% number (section 8). It was moved to the archive on 2026-12-16. The current report is `docs/final/final_report.pdf`.
 
 ## 10. Phase 2 measurements (2026-12-15)
 
@@ -354,3 +354,19 @@ Limits of this comparison: the two adapters saw different image lists, and the m
 **v3 at the delivery thresholds 0.7/0.8 (added 2026-12-16, same command as section 18).** Usage-weighted: accuracy 0.604 [0.525, 0.674], wrong per upload 0.123, error when answering 0.169. v2 - v3 accuracy -0.022 [-0.091, +0.043], error when answering -0.006 [-0.036, +0.018]: no clear difference. The decision to ship v2 does not change.
 
 **Split command corrected (2026-12-16):** `data/split_v2.csv` is reproduced exactly by `split.py --near-dups near_dups.csv --out data/split_v2.csv` (train 10,610, val 536, dropped 2). Without `--near-dups` the result differs (train 10,612).
+
+## 21. Data-audit counts, measured again (2026-12-16)
+
+Command: `.venv\Scripts\python.exe v3\18_audit_counts.py` (CPU). Source: `investigation/results/14_audit_counts.txt`.
+
+```
+images 11148, species 25, train 9987, val 1161
+exact duplicates: 6 groups, 13 images; groups across train and val 0; groups with two species 1
+near-duplicates (dHash <= 4): 185 pairs, 152 val images, pairs with different species 31
+near_dups.csv: 185 pairs; also found here 185; only here 0
+val images whose observer is also in train: 625 of 1161; shared observations 0
+April to July: 0.800; dated before 2008: 51; missing region: 35
+licence rows: 5073; non-commercial 4808 (94.8%); values {'cc-by-nc': 4808, 'cc-by': 264, 'cc0': 1}
+```
+
+All counts match the README, the report and `data_issues.csv`. The 185 near-duplicate pairs are exactly the pairs in `near_dups.csv`.

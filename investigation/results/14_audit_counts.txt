@@ -1,0 +1,7 @@
+images 11148, species 25, train 9987, val 1161
+exact duplicates: 6 groups, 13 images; groups across train and val 0; groups with two species 1
+near-duplicates (dHash <= 4): 185 pairs, 152 val images, pairs with different species 31
+near_dups.csv: 185 pairs; also found here 185; only here 0
+val images whose observer is also in train: 625 of 1161; shared observations 0
+April to July: 0.800; dated before 2008: 51; missing region: 35
+licence rows: 5073; non-commercial 4808 (94.8%); values {'cc-by-nc': 4808, 'cc-by': 264, 'cc0': 1}
