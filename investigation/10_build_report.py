@@ -23,7 +23,7 @@ from evalkit import GROUPS, RESULTS, ROOT, Tee, Val, paired_bootstrap  # noqa: E
 V2 = ROOT / "report" / "v2"
 FIG = V2 / "figures"
 EVID = V2 / "evidence"
-T_VOTE, T_SOLO = 0.5, 0.8  # submission default (fuse.py)
+T_VOTE, T_SOLO = 0.8, 0.95  # delivery thresholds (fuse.py defaults; product decision)
 
 
 def pct(x, d=1):

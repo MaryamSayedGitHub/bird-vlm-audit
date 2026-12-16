@@ -1,0 +1,24 @@
+== final evaluation: v3 vs v2 on val_v2 (536 images), measured once
+decision rule (fixed before): ship v3 only if, with the delivery thresholds 0.8 / 0.95, system accuracy is higher with a 95% CI above 0 AND wrong per upload is not clearly higher (its CI is not entirely above 0). Otherwise ship v2.
+
+VLM alone:
+  v2: accuracy 0.812, gulls 0.603 (n=68), mean token_prob right 0.875 / wrong 0.439
+  v3: accuracy 0.815, gulls 0.559 (n=68), mean token_prob right 0.885 / wrong 0.460
+  v3 - v2 accuracy: +0.004 [95% CI -0.017, +0.026]: no clear difference
+
+whole system, t_vote 0.8 / t_solo 0.95 (delivery, decides):
+  v2: accuracy 0.713, coverage 0.759, error when answering 0.061, wrong per upload 0.047, gulls accuracy 0.353
+  v3: accuracy 0.713, coverage 0.763, error when answering 0.066, wrong per upload 0.050, gulls accuracy 0.368
+  v3 - v2 accuracy: +0.000 [95% CI -0.013, +0.013]: no clear difference
+  v3 - v2 coverage: +0.004 [95% CI -0.011, +0.019]: no clear difference
+  v3 - v2 wrong per upload: +0.004 [95% CI +0.000, +0.009]: no clear difference
+
+whole system, t_vote 0.5 / t_solo 0.8 (for information only):
+  v2: accuracy 0.772, coverage 0.838, error when answering 0.078, wrong per upload 0.065, gulls accuracy 0.500
+  v3: accuracy 0.778, coverage 0.849, error when answering 0.084, wrong per upload 0.071, gulls accuracy 0.471
+  v3 - v2 accuracy: +0.006 [95% CI -0.011, +0.022]: no clear difference
+  v3 - v2 coverage: +0.011 [95% CI -0.007, +0.030]: no clear difference
+  v3 - v2 wrong per upload: +0.006 [95% CI -0.004, +0.017]: no clear difference
+
+DECISION: ship v2
+v3 speed: p50 1.05 s per image (batch 8), peak memory 2.76 GiB; limits 2 s and 8 GB: OK

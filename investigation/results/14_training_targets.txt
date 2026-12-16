@@ -1,0 +1,14 @@
+== training targets, VLM alone on val_v2 (536 images)
+  teammate (species + confidence + marks): accuracy 0.815, token_prob ECE 0.027, token_prob ranks right above wrong 0.917, accuracy where token_prob >= 0.8: 0.969 (n=350), mean answer length 105 characters
+  v3 (species only): accuracy 0.815, token_prob ECE 0.034, token_prob ranks right above wrong 0.920, accuracy where token_prob >= 0.8: 0.974 (n=344), mean answer length 33 characters
+  v2 (species only): accuracy 0.812, token_prob ECE 0.033, token_prob ranks right above wrong 0.915, accuracy where token_prob >= 0.8: 0.979 (n=340), mean answer length 33 characters
+  v3 (species only) - teammate: accuracy +0.000 [95% CI -0.017, +0.015]; token_prob ranking +0.003 [-0.014, +0.019]
+  v2 (species only) - teammate: accuracy -0.004 [95% CI -0.026, +0.017]; token_prob ranking -0.002 [-0.023, +0.017]
+
+do the teammate's field marks describe the photo?
+  marks equal the fixed list of the predicted species: 1.000 of 536 images; when the species is wrong: 1.000 of 99
+  different mark lists in all answers: 25; distinct stated confidence values: [0.95]
+  photos that show only a nest or eggs, no bird:
+    img_00023: California Gull, stated confidence 0.95, token_prob 0.11, marks ['dark eye', 'red and black spots on bill']; v2 token_prob 0.35
+    img_11138: American Robin, stated confidence 0.95, token_prob 0.13, marks ['orange breast', 'dark head']; v2 token_prob 0.22
+    img_05782: Ring-billed Gull, stated confidence 0.95, token_prob 0.13, marks ['black ring on yellow bill', 'yellow legs']; v2 token_prob 0.28

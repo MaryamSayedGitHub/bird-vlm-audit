@@ -1,0 +1,6 @@
+== dev evaluation: prompt_orig (prompt from weights\experiments\prompt_orig\prompt.txt)
+n = 500 dev images (train-only, observer-disjoint from training subset and val_v2)
+accuracy (VLM alone, every image counts): 0.744
+time: 0.59 s per image (batch 8, mean, includes batching)
+  if answering only at token_prob >= 0.8: coverage 0.542, error when answering 0.015, wrong per image 0.008
+  if answering only at token_prob >= 0.95: coverage 0.476, error when answering 0.008, wrong per image 0.004

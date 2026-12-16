@@ -1,4 +1,4 @@
-fake hidden set in C:\Users\MARYAM~1\AppData\Local\Temp\fake_hidden_5dys7ni8
+fake hidden set in C:\Users\MARYAM~1\AppData\Local\Temp\fake_hidden_3n0o3i42
 20 copied val images + 1 .PNG + 1 corrupt file = 22 files; components hold 20 images
 
 == predict.py
@@ -8,17 +8,17 @@ $ D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\predict.py --images images -
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\predict.py
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\investigation\guard.py
     c:\users\maryam sayed\appdata\roaming\uv\python\cpython-3.12-windows-x86_64-none\python312.zip
-    c:\users\maryam~1\appdata\local\temp\40pen2i9
+    c:\users\maryam~1\appdata\local\temp\lbf5jrkj
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\vlm\config.yaml
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\weights\adapter_v2\adapter_config.json
     c:\sys\fs\cgroup\cpu.max
     c:\sys\fs\cgroup\cpu\cpu.cfs_quota_us
     c:\sys\fs\cgroup\cpu\cpu.cfs_period_us
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\taxonomy.csv
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\vlm.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\vlm.jsonl
   last output:
-    Loading weights:  96%|#########6| 603/625 [00:05<00:00, 332.81it/s]
-    Loading weights: 100%|##########| 625/625 [00:05<00:00, 113.21it/s]
+    Loading weights:  99%|#########8| 617/625 [00:09<00:00, 139.23it/s]
+    Loading weights: 100%|##########| 625/625 [00:09<00:00, 67.58it/s] 
     warning: 1 image(s) could not be run and were written as species "" (see 'error')
 
 == fuse.py
@@ -30,15 +30,15 @@ $ D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\fuse.py --components compone
     c:\sys\fs\cgroup\cpu\cpu.cfs_quota_us
     c:\sys\fs\cgroup\cpu\cpu.cfs_period_us
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\taxonomy.csv
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\components\hidden_clip.jsonl
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\components\hidden_specialist.jsonl
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\vlm.jsonl
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\final.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\components\hidden_clip.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\components\hidden_specialist.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\vlm.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\final.jsonl
   last output:
     warning: clip is missing 2 of 22 images; they count as not sure there
     warning: specialist is missing 2 of 22 images; they count as not sure there
-    wrote 22 lines to final.jsonl; answered 18, not sure 4
-  scored against the private labels: 21 images, answered 18, right 15, wrong 3, not sure 3
+    wrote 22 lines to final.jsonl; answered 15, not sure 7
+  scored against the private labels: 21 images, answered 15, right 13, wrong 2, not sure 6
 
 == fuse.py with 3 images missing from vlm.jsonl and one broken line
 $ D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\fuse.py --components components --vlm vlm_partial.jsonl --out final_partial.jsonl
@@ -49,14 +49,14 @@ $ D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\fuse.py --components compone
     c:\sys\fs\cgroup\cpu\cpu.cfs_quota_us
     c:\sys\fs\cgroup\cpu\cpu.cfs_period_us
     d:\cyshield\cvcy-vlm4_kit\cvcy-vlm4_kit\cvcy-vlm4\taxonomy.csv
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\components\hidden_clip.jsonl
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\components\hidden_specialist.jsonl
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\vlm_partial.jsonl
-    c:\users\maryam~1\appdata\local\temp\fake_hidden_5dys7ni8\final_partial.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\components\hidden_clip.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\components\hidden_specialist.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\vlm_partial.jsonl
+    c:\users\maryam~1\appdata\local\temp\fake_hidden_3n0o3i42\final_partial.jsonl
   last output:
     warning: specialist is missing 2 of 22 images; they count as not sure there
     warning: vlm is missing 3 of 22 images; they count as not sure there
-    wrote 22 lines to final_partial.jsonl; answered 16, not sure 6
+    wrote 22 lines to final_partial.jsonl; answered 15, not sure 7
 
 == checks
   PASS  predict.py exit 0, no label reads
@@ -68,4 +68,4 @@ $ D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\fuse.py --components compone
   PASS  final.jsonl: one line per image, only image_id + species
   PASS  images missing from vlm.jsonl still get a line
 
-8/8 passed; files left in C:\Users\MARYAM~1\AppData\Local\Temp\fake_hidden_5dys7ni8
+8/8 passed; files left in C:\Users\MARYAM~1\AppData\Local\Temp\fake_hidden_3n0o3i42

@@ -1,0 +1,59 @@
+Images: 536 val_v2; folds: {np.int64(0): np.int64(109), np.int64(1): np.int64(106), np.int64(2): np.int64(108), np.int64(3): np.int64(107), np.int64(4): np.int64(106)}
+Grid: 64 configs (t_vote x t_solo x t_guard); lam = 2.0
+
+== results on all 536 images (nested rows are out-of-fold)
+                                rule  accuracy  coverage  wrong_per_upload  error_when_answering  gull_accuracy  gull_wrong
+ fixed 0.8/0.95 (delivery, no guard)     0.713     0.759             0.047                 0.061          0.353          11
+nested: gated only (baseline family)     0.769     0.834             0.065                 0.078          0.485          15
+               nested: gated + guard     0.765     0.819             0.054                 0.066          0.471          15
+
+chosen per fold (t_vote, t_solo, t_guard):
+  gated only:  [(0.5, 0.8, 1.01), (0.5, 0.8, 1.01), (0.5, 0.8, 1.01), (0.5, 0.9, 1.01), (0.5, 0.9, 1.01)]
+  gated+guard: [(0.5, 0.8, 0.8), (0.5, 0.8, 0.8), (0.5, 0.8, 0.8), (0.5, 0.9, 0.8), (0.5, 0.8, 0.8)]
+
+== paired bootstrap per image (95% CI); 'yes' means the interval excludes 0
+  nested gated+guard - nested gated only:
+    accuracy -0.004 [95% CI -0.009, +0.000]
+    wrong per upload -0.011 [95% CI -0.022, -0.004]
+  nested gated+guard - fixed 0.8/0.95:
+    accuracy +0.052 [95% CI +0.034, +0.073]
+    wrong per upload +0.007 [95% CI -0.007, +0.022]
+  nested gated only - fixed 0.8/0.95:
+    accuracy +0.056 [95% CI +0.037, +0.076]
+    wrong per upload +0.019 [95% CI +0.007, +0.032]
+
+Gull-only check, same paired test (68 gull images, tiny; NOT used for selection):
+  nested gated+guard - nested gated only, gulls accuracy: -0.015 [95% CI -0.044, +0.000]
+
+How often the guard fired in the full data (fixed 0.8/0.95 with guard 0.8, 0.9, 0.95):
+  t_guard 0.8: changed 8 answers; of those, right before 2, right after 0
+  t_guard 0.9: changed 5 answers; of those, right before 1, right after 0
+  t_guard 0.95: changed 3 answers; of those, right before 1, right after 0
+== Guard experiment (investigation/13_guard_thresholds.py), v2 on val_v2 (536 images)
+Guard = if CLIP and specialist agree on X and the VLM is sure (token_prob >= 0.8) of another species: 'not sure'.
+Designed after looking at gull errors on val_v2: OPTIMISTIC. Not in fuse.py.
+Paired bootstrap: guard on minus guard off, same thresholds, 4000 resamples; 'no clear change' if the CI contains 0.
+
+-- thresholds t_vote=0.5, t_solo=0.8
+   guard off: coverage 0.838, error when answering 0.078, accuracy 0.772, wrong per upload 0.065
+   guard on : coverage 0.823, error when answering 0.066, accuracy 0.769, wrong per upload 0.054
+   answers changed by guard: 8 (right before 2, right after 0)
+   accuracy on - off:           -0.004 [95% CI -0.009, +0.000]
+   wrong per upload on - off:   -0.011 [95% CI -0.022, -0.004]
+   coverage on - off:           -0.015 [95% CI -0.026, -0.006]
+
+-- thresholds t_vote=0.8, t_solo=0.95
+   guard off: coverage 0.759, error when answering 0.061, accuracy 0.713, wrong per upload 0.047
+   guard on : coverage 0.744, error when answering 0.048, accuracy 0.709, wrong per upload 0.035
+   answers changed by guard: 8 (right before 2, right after 0)
+   accuracy on - off:           -0.004 [95% CI -0.009, +0.000]
+   wrong per upload on - off:   -0.011 [95% CI -0.022, -0.004]
+   coverage on - off:           -0.015 [95% CI -0.026, -0.006]
+
+
+== Experiment 2: prompt wording (sensitivity only, no training)
+Prompt B (variant): Which bird is in this photo? Pick exactly one name from this list: ... Reply only with JSON.
+Run time: 435 s for 536 images, batch 8, 0.81 s per image (includes batching; model loaded before the timer).
+  prompt A (training prompt, baseline): VLM alone accuracy 0.812; system (0.8/0.95) accuracy 0.713, coverage 0.759, error when answering 0.061, wrong per upload 0.047
+  prompt B (variant): VLM alone accuracy 0.804; system (0.8/0.95) accuracy 0.713, coverage 0.761, error when answering 0.064, wrong per upload 0.049
+  VLM alone, prompt B - prompt A accuracy: -0.007 [95% CI -0.024, +0.009]

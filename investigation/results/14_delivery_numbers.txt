@@ -1,0 +1,33 @@
+== delivered system on val_v2 (536 images), fuse.py defaults: t_vote 0.7, t_solo 0.8
+
+usage-weighted:
+  v2 VLM + fuse.py: accuracy 0.582 [+0.508, +0.652], coverage 0.695 [+0.621, +0.765], wrong per upload 0.113 [+0.068, +0.164], error when answering 0.163 [+0.100, +0.230]
+  teammate VLM + fuse.py: accuracy 0.608 [+0.547, +0.670], coverage 0.722 [+0.659, +0.783], wrong per upload 0.113 [+0.068, +0.165], error when answering 0.157 [+0.096, +0.221]
+  v3 VLM + fuse.py: accuracy 0.604 [+0.525, +0.674], coverage 0.726 [+0.652, +0.795], wrong per upload 0.123 [+0.074, +0.175], error when answering 0.169 [+0.104, +0.236]
+  v2 - teammate, accuracy: -0.027 [-0.074, -0.001]: clear difference
+  v2 - teammate, coverage: -0.027 [-0.075, +0.001]: no clear difference
+  v2 - teammate, wrong per upload: -0.000 [-0.006, +0.005]: no clear difference
+  v2 - teammate, error when answering: +0.006 [-0.004, +0.020]: no clear difference
+  v2 - v3, accuracy: -0.022 [-0.091, +0.043]: no clear difference
+  v2 - v3, coverage: -0.032 [-0.104, +0.036]: no clear difference
+  v2 - v3, wrong per upload: -0.010 [-0.030, +0.003]: no clear difference
+  v2 - v3, error when answering: -0.006 [-0.036, +0.018]: no clear difference
+
+every image counts the same:
+  v2 VLM + fuse.py: accuracy 0.731 [+0.698, +0.763], coverage 0.787 [+0.756, +0.819], wrong per upload 0.056 [+0.037, +0.075], error when answering 0.071 [+0.048, +0.094]
+  teammate VLM + fuse.py: accuracy 0.743 [+0.711, +0.772], coverage 0.800 [+0.769, +0.830], wrong per upload 0.058 [+0.039, +0.076], error when answering 0.072 [+0.050, +0.096]
+  v3 VLM + fuse.py: accuracy 0.743 [+0.709, +0.774], coverage 0.800 [+0.769, +0.830], wrong per upload 0.058 [+0.039, +0.076], error when answering 0.072 [+0.050, +0.096]
+  v2 - teammate, accuracy: -0.011 [-0.022, +0.000]: no clear difference
+  v2 - teammate, coverage: -0.013 [-0.026, +0.000]: no clear difference
+  v2 - teammate, wrong per upload: -0.002 [-0.009, +0.006]: no clear difference
+  v2 - teammate, error when answering: -0.001 [-0.011, +0.008]: no clear difference
+  v2 - v3, accuracy: -0.011 [-0.024, +0.002]: no clear difference
+  v2 - v3, coverage: -0.013 [-0.028, +0.000]: no clear difference
+  v2 - v3, wrong per upload: -0.002 [-0.007, +0.004]: no clear difference
+  v2 - v3, error when answering: -0.001 [-0.009, +0.006]: no clear difference
+
+v2 outcomes (images; in brackets: VLM alone is right):
+  right 392, not sure 114 (53), wrong 30 (9)
+  gulls (n=68, 40.7% of uploads): right 26, not sure 30, wrong 12, accuracy 0.382
+  sparrows (n=67, 38.8% of uploads): right 39, not sure 25, wrong 3, accuracy 0.582
+  woodpeckers (n=44, 5.1% of uploads): right 20, not sure 15, wrong 9, accuracy 0.455

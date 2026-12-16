@@ -1,0 +1,3 @@
+time,temp_c,power_w,util_pct,mem_mib,sm_clock_mhz,throttle_bitmask,step_s,note
+2026/12/15 13:55:17.019,48,7.85,0,0,0,0x0000000000000004,,
+2026/12/15 13:55:27.724,48,8.35,0,0,0,0x0000000000000004,,

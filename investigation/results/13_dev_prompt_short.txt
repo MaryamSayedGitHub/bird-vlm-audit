@@ -1,0 +1,7 @@
+== dev evaluation: prompt_short (prompt from D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\weights\experiments\prompt_short\prompt.txt)
+n = 500 dev images (train-only, observer-disjoint from training subset and val_v2)
+accuracy (VLM alone, every image counts): 0.746
+time: 0.61 s per image (batch 8, mean, includes batching)
+  if answering only at token_prob >= 0.8: coverage 0.540, error when answering 0.007, wrong per image 0.004
+  if answering only at token_prob >= 0.95: coverage 0.482, error when answering 0.008, wrong per image 0.004
+paired accuracy prompt_short - prompt_orig: +0.002 [95% CI -0.022, +0.024]

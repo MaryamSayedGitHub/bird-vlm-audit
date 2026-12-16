@@ -1,6 +1,6 @@
 """Run our fine-tuned VLM on a folder of images.
 
-  python predict.py --images DIR --out vlm.jsonl [--adapter weights/adapter] [--ids FILE] [--batch 8] [--resume]
+  python predict.py --images DIR --out vlm.jsonl [--adapter weights/adapter_v2] [--ids FILE] [--batch 8] [--resume]
 
 One line per image: {"image_id", "species", "confidence", "token_prob", "raw"}. confidence == token_prob.
 The VLM always names a species (or ""); the fusion rule decides when to abstain using token_prob.
@@ -64,7 +64,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--adapter", default=str(ROOT / "weights" / "adapter"))
+    ap.add_argument("--adapter", default=str(ROOT / "weights" / "adapter_v2"))
     ap.add_argument("--ids", default=None, help="text file with one image_id per line")
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--resume", action="store_true", help="keep --out and skip ids already in it")

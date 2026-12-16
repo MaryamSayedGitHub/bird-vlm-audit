@@ -1,0 +1,15 @@
+{
+  "out": "weights\\experiments\\prompt_short",
+  "prompt": "short",
+  "rank": 16,
+  "lr": 0.0001,
+  "epochs": 1,
+  "accum": 8,
+  "seed": 0,
+  "max_per_class": 40,
+  "save_every": 25,
+  "resume": false,
+  "dry_run": false,
+  "n_train_images": 1000,
+  "prompt_text_file": "prompt.txt"
+}

@@ -1,0 +1,7 @@
+== dev evaluation: orig_lr5e-5 (prompt from D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\weights\experiments\orig_lr5e-5\prompt.txt)
+n = 500 dev images (train-only, observer-disjoint from training subset and val_v2)
+accuracy (VLM alone, every image counts): 0.718
+time: 1.02 s per image (batch 8, mean, includes batching)
+  if answering only at token_prob >= 0.8: coverage 0.562, error when answering 0.025, wrong per image 0.014
+  if answering only at token_prob >= 0.95: coverage 0.494, error when answering 0.012, wrong per image 0.006
+paired accuracy orig_lr5e-5 - prompt_orig: -0.026 [95% CI -0.052, +0.000]

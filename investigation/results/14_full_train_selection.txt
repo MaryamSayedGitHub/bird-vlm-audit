@@ -1,0 +1,8 @@
+train images in split_v2: 10610
+removed, dev images: 500
+removed, close to a val_v2 image (dHash <= 4, any species): 11
+removed, same file with two species labels: 2 (img_00241, img_00750)
+removed, extra copies of the same file: 5
+FINAL training images: 10092, species 25, per species min 388, max 415
+observers shared with val_v2: 0 (checked)
+note: observers of dev images are still in this list (1301 images), so dev accuracy of the final adapter is a sanity check, not a clean estimate

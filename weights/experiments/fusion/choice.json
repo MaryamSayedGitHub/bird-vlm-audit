@@ -1,0 +1,5 @@
+{
+ "method": "gated",
+ "t_vote": 0.7,
+ "t_solo": 0.8
+}

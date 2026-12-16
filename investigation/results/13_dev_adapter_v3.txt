@@ -1,0 +1,7 @@
+== dev evaluation: adapter_v3 (prompt from D:\Cyshield\CVCY-VLM4_kit\CVCY-VLM4_kit\CVCY-VLM4\weights\experiments\adapter_v3\prompt.txt)
+n = 500 dev images (train-only, observer-disjoint from training subset and val_v2)
+accuracy (VLM alone, every image counts): 0.874
+time: 0.79 s per image (batch 8, mean, includes batching)
+  if answering only at token_prob >= 0.8: coverage 0.668, error when answering 0.018, wrong per image 0.012
+  if answering only at token_prob >= 0.95: coverage 0.548, error when answering 0.007, wrong per image 0.004
+paired accuracy adapter_v3 - prompt_orig: +0.130 [95% CI +0.096, +0.164]

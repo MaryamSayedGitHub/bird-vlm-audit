@@ -1,8 +1,8 @@
 # PROGRESS: CVCY-VLM4 (bird species VLM fine-tune)
 
-Last updated: 2026-12-15. Read this file first in any new session.
+Last updated: 2026-12-16 (phase 3: v3 experiments added, decision: ship v2). Read this file first in any new session.
 
-Every number below comes from the file in the "Source" column. Paths are relative to the project root.
+Every number below comes from the file in the "Source" column. Paths are relative to the project root. For the full list of numbers with dates and commands, see `docs/NUMBERS.md`.
 
 ## 1. What we did, in order
 
@@ -35,8 +35,21 @@ Every number below comes from the file in the "Source" column. Paths are relativ
    Source: `investigation/results/08_selection_and_regression.txt` (section C), `teammate/deploy.yaml`, `vlm/config.yaml`
 7. **Fusion.** Gated rule in `fuse.py`: a VLM vote counts at `token_prob ≥ t_vote`; the VLM answers alone at `token_prob ≥ t_solo`. Gulls are the hardest group.
    Source: `fuse.py`, `investigation/results/07_gulls.txt`
-8. **Hidden-set dry run.** `predict.py` and `fuse.py` ran on 22 fake hidden images with no label reads: 8/8 checks passed.
-   Source: `investigation/results/01_hidden_set_check.txt`
+8. **Hidden-set dry run (phase 2, 2026-12-15, delivery thresholds 0.8/0.95).** `predict.py` and `fuse.py` ran on 22 fake hidden images with no label reads: 8/8 checks passed. On 21 labelled val copies: answered 14, right 13, wrong 1, not sure 7. Small sample, not an accuracy estimate. The old 0.5/0.8 run (answered 18, right 15, wrong 3) is superseded.
+   Superseded on 2026-12-16 by the run with 0.7/0.8: 8/8 checks passed (answered 15, right 13, wrong 2, not sure 6). Source: `investigation/results/14_hidden_set_check.txt`
+9. **Latency fixed by batching (phase 2, 2026-12-15).** Batch 1 is slow (p50 3.1–3.5 s; an earlier 5.06 s run included output_scores). The cause is per-token overhead, not quantization: the bf16 model is just as slow at batch 1. At the default batch 8 (`predict.py --batch 8`), p50 is **0.58–0.72 s per image**, and end-to-end `predict.py` gives 0.82 s per image. Batch 8 gives the same species as batch 1 on 16/16 test images; token_prob differs by at most 0.028. Peak GPU memory 2.70 GiB allocated, 3.43 GiB reserved (GPU: 7.96 GiB).
+   Source: `docs/NUMBERS.md` section 10; `investigation/11_latency.py` (new, prints only).
+10. **Scripts 09 and 10 updated (phase 2).** Thresholds in `investigation/09_figures.py` and `investigation/10_build_report.py` changed from 0.5/0.8 to 0.8/0.95. Not run, because they write into `report/`. The report itself (`report/`) was not changed.
+11. **Drafts (phase 2).** New files `docs/final/README_draft.md` and `docs/final/final_report_draft.md`. Numbers only from `docs/NUMBERS.md`. Drafts, not final.
+12. **Phase 3: prompt and learning-rate experiments (2026-12-15).** Dev set of 500 training images, 1,000 training images per run. Prompts: orig 74.4%, short 74.6%, expert 74.2%. Learning rates: 5e-5 71.8%, 1e-4 74.4% (the orig run), 2e-4 75.0%. No clear difference, so the final training kept the v2 settings (prompt orig, lr 1e-4, rank 16).
+   - Source: `docs/NUMBERS.md` sections 12 and 13, `investigation/results/13_dev_*.txt`
+13. **Phase 3: full training, adapter_v3 (finished 2026-12-16).** 10,092 images, 1,261 steps, about 5.5 h, max 82 C. Dev accuracy 87.4% (+13.0 points [+9.6, +16.4] against the 1,000-image run). Dev shares observers with the v3 training list; the gain is the same on the 192 dev images without a shared observer.
+   - Source: `docs/NUMBERS.md` section 14, `weights/experiments/adapter_v3/`
+14. **Phase 3: final evaluation, v3 vs v2 on val_v2 (2026-12-16, once).** System accuracy 71.3% for both (difference 0.0 [−1.3, +1.3] points); wrong per upload 5.0% vs 4.7% (+0.4 [0.0, +0.9]). **Decision: ship v2**, by the rule written before the result.
+   - Source: `docs/NUMBERS.md` section 15, `investigation/results/14_final_eval.txt`
+15. **`predict.py` default adapter changed to `weights/adapter_v2`.** No other change in the file.
+16. **Fusion thresholds changed to 0.7 / 0.8 (2026-12-16).** Chosen on 358 images outside val_v2. Usage-weighted on val_v2: accuracy 53.2% → 58.2%, wrong per upload 9.4% → 11.3%, error when answering 15.0% → 16.3%. A fusion rule with CLIP and specialist scores was clearly worse and is rejected. Older numbers in this file at 0.8 / 0.95 are the previous setting.
+   - Source: `docs/NUMBERS.md` sections 17 and 18
 
 ## 2. Key numbers and where they come from
 
@@ -47,63 +60,74 @@ Every number below comes from the file in the "Source" column. Paths are relativ
 | Hard images (CLIP and specialist disagree) | 193 | `investigation/results/06_compare_vlms.txt` |
 | v2 accuracy on hard images | 64.2% (step 50: 50.3%, teammate: 61.7%) | `investigation/results/06_compare_vlms.txt` |
 | Gull accuracy (system) | 35.3% (teammate, v2), 27.9% (step 50) | `investigation/results/06_compare_vlms.txt`, `07_gulls.txt` |
-| Gull images the CLIP+specialist agree on wrongly | 10 of 68 | `investigation/README.md` |
+| Gull images the CLIP+specialist agree on wrongly | 10 of 68 | `investigation/results/07_gulls.txt` |
+| Gull VLM answers right but dropped (token_prob < 0.8) | 18 of 68 | `investigation/results/07_gulls.txt` |
 | Usage-weighted accuracy (system) | v2 53.2%, teammate 55.7%, step 50 49.1% | `investigation/results/06_compare_vlms.txt` |
+| p50 latency per image (batch 8 / batch 1) | 0.58–0.72 s / 3.1–3.5 s | `docs/NUMBERS.md` section 10, `investigation/11_latency.py` |
+| Peak GPU memory (batch 8 / batch 1) | 2.70 / 1.80 GiB allocated | `docs/NUMBERS.md` section 10 |
 
 ## 3. Known problems (open)
 
-- **Thresholds not re-tuned.** The fixed 0.8 / 0.95 numbers were chosen for the old VLM. The nested-CV numbers are the honest ones.
-- **Fusion defaults (fixed 2026-12-15).** `fuse.py` CLI defaults were `--t-vote 0.5 --t-solo 0.8`; changed to `--t-vote 0.8 --t-solo 0.95` to match the `fuse()` function and the evaluation. Not yet re-run after the change.
+- **Latency depends on batching.** Met at batch 8 (0.6–0.7 s per image); not met at batch 1 (3+ s). The 2 s requirement only holds when predict.py runs in batches. Say so in the report.
+- **`investigation/04`, `06` and `07` use the `fuse.py` defaults.** Running them now gives 0.7 / 0.8 numbers and overwrites the saved 0.8 / 0.95 results. Do not re-run them without a copy.
+- **v2 is not better than the teammate's VLM inside `fuse.py`** (usage-weighted accuracy −2.7 points [−7.4, −0.1]).
+- **Fusion defaults (fixed 2026-12-15, re-run in phase 2).** `fuse.py` CLI defaults were `--t-vote 0.5 --t-solo 0.8`; changed to `--t-vote 0.8 --t-solo 0.95` to match the `fuse()` function and the delivery decision. The hidden-set check was re-run with these defaults (section 1, item 8).
 - **Optimistic v2 numbers.** The boosted species groups were chosen by looking at val_v2 (warning printed by `06_compare_vlms.py`).
 - **Small groups.** Gull and woodpecker groups have 44–68 val images; single-species numbers can move by several points by chance.
 - **v1 adapter is incomplete and its log is damaged.** Do not report it as a 175-step model.
 - **Leakage claim in the teammate's notes is not verified.** The teammate wrote "no leakage" by observation_id. Observer overlap (625 of 1161 old-val images) was found in step 7 of `report/steps.md`. split_v2 fixes this by observer, but the teammate's numbers are on the old split.
 - **Usage assumption.** Usage weighting assumes the hidden test follows the app's uploads (`app_uploads.csv`). The task text does not say this.
 - **Duplicate label conflict.** `img_00241` (Cyanocitta cristata) and `img_00750` (Poecile atricapillus) are the same file with two labels (`report/steps.md`, step 10). Not yet resolved.
-- **`predict.py` defaults to the v1 adapter.** `--adapter` defaults to `weights/adapter` (v1, unfinished). Always pass `--adapter weights/adapter_v2` explicitly, or change the default.
-- **Hidden-set run used `fuse.py` at root.** `fusion/fuse.py` is an older copy with a different rule (no gated thresholds). Keep one.
+- **Training target is species only.** `train.py` line 138 trains `{"species": ...}`. The teammate's target also contained a fixed confidence 0.95 and field marks. Confidence comes from `token_prob`, not from training. Explained in `docs/final/final_report_draft.md` section 4. No version with extra targets has been trained.
+- **Gulls.** Main loss is the gate (correct VLM answers with token_prob < 0.8 are dropped), and CLIP+specialist agreement on wrong gull answers (10 images, VLM right in 3 of them). A guard was tested but is not in `fuse.py` (optimistic: wrong per upload 4.7% → 3.5%; `docs/NUMBERS.md` section 11). v3 did not fix gulls either (system 36.8% vs 35.3%).
+- **More data did not beat v2.** v2 and v3 give the same species on 478 of 536 val_v2 images and are both wrong on 82.
+- **val_v2 has been used many times.** Do not tune anything else on it.
 
 ## 4. Techniques used
 
 - **Data audit:** MD5 for exact duplicates, dHash (9x8 grayscale, hamming distance ≤ 4) for near-duplicates, metadata checks for dates, months, regions, observers. Source: `report/steps.md`, `report/tables/issues_summary.csv`.
 - **Split:** observer-disjoint split (`split.py` → `data/split_v2.csv`, `data/val_v2_ids.txt`).
 - **Fine-tuning:** LoRA on Qwen3-VL-2B-Instruct, r=16, lr 1e-4, accumulation 8, one epoch, per-species counts from `configs/per_class_v2.json`. Source: `weights/adapter_v2/train_args.json`.
-- **Fusion:** gated rule in `fuse.py`: a VLM vote at token_prob ≥ t_vote; the VLM answers alone at token_prob ≥ t_solo; otherwise CLIP/specialist agreement. Defaults 0.8 / 0.95.
+- **Fusion:** gated rule in `fuse.py`: a VLM vote at token_prob ≥ t_vote; the VLM answers alone at token_prob ≥ t_solo; otherwise CLIP/specialist agreement. Defaults 0.7 / 0.8.
 - **Thresholds:** nested cross-validation over 5 observer-grouped folds (`investigation/08_selection_and_regression.py`), utility = right − λ·wrong with λ = 2.
 - **Statistics:** paired bootstrap per image (95% CI of differences). Source: `investigation/results/06_compare_vlms.txt`, `08_selection_and_regression.txt`.
 - **Calibration check:** accuracy per token_prob bin. Source: `investigation/results/03_where_vlm_matters.txt`.
 
 ## 5. Report consistency (found 2026-12-15, not yet fixed)
 
-- `report/v2/final_report_v2.md` says the submission default is 0.5/0.8. `fuse.py` defaults are now 0.8/0.95. The 0.5/0.8 numbers are an in-sample what-if from `07_gulls.txt`, not a chosen setting.
+- `report/v2/final_report_v2.md` says the submission default is 0.5/0.8. `fuse.py` defaults are now 0.8/0.95. The 0.5/0.8 numbers are an in-sample what-if from `07_gulls.txt`, not a chosen setting. `report/` is frozen, so this stays until the team agrees to change it; the new draft is in `docs/final/`.
 - The same report says "usage-weighted accuracy 66.5%". No result file has this number (`06` shows 53.2% at fixed thresholds). Undocumented until found.
 - `final_report_v2.md` and `investigation/08` mention `scripts/select_rule.py`, which moved to `_old/scripts/`.
-- `report/final_report.pdf`, `model_results_report.pdf` and `progress_report.pdf` are byte-identical and cite the old `analysis.py`.
+- The old `final_report.pdf`, `model_results_report.pdf` and `progress_report.pdf` (byte-identical, outdated) were moved to an archive outside the project.
 
-## 6. Docs (2026-12-15)
+## 6. Docs
 
-- `docs/NUMBERS.md`: the only source for numbers in README and the report. Each number has its file, date and command.
+- `docs/NUMBERS.md`: the only source for numbers in README and the report. Each number has its file, date and command. Section 8 lists unconfirmed numbers; section 10 has phase 2 measurements; sections 12 to 15 have the v3 experiments and the final comparison.
 - `docs/TASKS.md`: the 5 assignment tasks, deliverables and constraints, with status and what is missing.
 - `docs/INDEX.md`: problem → number → technique → files.
-- `docs/final/`, `docs/details/`, `docs/figures/`, `docs/tables/`: copies of the report files (originals in `report/` untouched).
+- `docs/final/`: README and final report drafts (phase 2), plus copies of the final report.
+- `docs/details/`, `docs/figures/`, `docs/tables/`: copies of the report files (originals in `report/` untouched).
 
 ## 7. Decisions
 
-- **Delivery thresholds: t_vote = 0.8, t_solo = 0.95** (`fuse.py` defaults). Product decision: users complained about wrong suggestions. Nested CV alone would pick 0.5 / 0.8 for v2 (see `docs/NUMBERS.md` section 2).
+- **Delivery thresholds: t_vote = 0.7, t_solo = 0.8** (`fuse.py` defaults, 2026-12-16). Previous setting 0.8 / 0.95 was a product decision: users complained about wrong suggestions. Nested CV alone would pick 0.5 / 0.8 for v2 (see `docs/NUMBERS.md` section 2).
+- **Shipped adapter: `weights/adapter_v2`.** v3 was not clearly better (`docs/NUMBERS.md` section 15).
+- **Guard:** not added to `fuse.py`.
+- **Hidden-set result file:** `investigation/results/14_hidden_set_check.txt` (0.7/0.8). The older file was archived outside the project.
 
-## 8. Next step (phase 2, not started)
+## 8. Next steps (phase 3 done; open items)
 
-1. Re-run `investigation/01_hidden_set_check.py` with the delivery thresholds.
-2. Measure p50 latency and peak GPU memory (8 GB constraint).
-3. Update `investigation/09_figures.py`, `10_build_report.py` and the report so they use 0.8/0.95.
-4. Write README and final report drafts in `docs/final/` (new files), numbers only from `docs/NUMBERS.md`.
-5. Explain the training-target gap (v2 trains on species only) and decide whether to train a version with extra targets.
-6. Analyse the gulls with example images.
-7. Decide the duplicate label conflict (`img_00241` / `img_00750`) by opening both images.
+1. Latency: done at batch 8. Decide whether a single-image service needs more work (batch 1 is about 3 s).
+2. Decide the duplicate label conflict (`img_00241` / `img_00750`) by opening both images.
+3. Decide whether to train a version with extra targets (confidence/field marks) or keep species only.
+4. Gull fix: decide whether the gate should be relaxed for gulls, then re-run `07_gulls.py`.
+5. Update `docs/TASKS.md` and `docs/final/README_draft.md`: they still have older statuses.
+6. Review the drafts in `docs/final/` against `docs/NUMBERS.md` and decide what goes into the final report.
 
-## 7. Scripts and how to run them
+## 9. Scripts and how to run them
 
 - Venv: `.venv\Scripts\python.exe` (Python 3.12, `pyproject.toml`).
 - Non-GPU checks: `investigation/02` to `08`. They write to `investigation/results/` (overwrites!).
 - GPU: `investigation/01_hidden_set_check.py`, `predict.py`.
+- v3 experiments: commands in order in `v3/README.md`. `v3/07_final_eval.py` refuses to run again once its result file exists.
 - `investigation/09_figures.py` and `10_build_report.py` write into `report/`. Do not run them without checking first.

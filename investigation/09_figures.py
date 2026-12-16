@@ -20,7 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from evalkit import RESULTS, ROOT, Tee, Val, calibration, parse_vlms  # noqa: E402
 
 FIG = ROOT / "report" / "v2" / "figures"
-T_VOTE, T_SOLO = 0.5, 0.8  # submission default
+T_VOTE, T_SOLO = 0.8, 0.95  # delivery thresholds (product decision, see docs/NUMBERS.md)
 NAMES = {"step50": "Old adapter (step 50)", "teammate": "Teammate (deployed)", "v2": "New adapter (v2)"}
 
 

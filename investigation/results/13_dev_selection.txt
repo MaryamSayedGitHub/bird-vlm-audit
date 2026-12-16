@@ -1,0 +1,4 @@
+DEV set: 500 images, 25 species, 481 observers
+dev observers also in val_v2: 0 (must be 0)
+dev species counts: min 20, max 20
+per-species count = number of images, one per observer where possible

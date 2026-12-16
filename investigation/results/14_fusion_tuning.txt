@@ -1,0 +1,16 @@
+== fusion tuning on 358 images (v2 not trained on them, 0 observers shared with val_v2)
+selection rule (fixed before): highest accuracy with wrong per upload not above the delivery rule on the same images; method = higher nested-CV utility (accuracy - 2 x wrong per upload)
+caution: few gulls here, and v2 saw other photos by most of these observers
+
+nested CV, 5 observer-grouped folds:
+  VLM alone: accuracy 0.888, coverage 1.000, error when answering 0.112, wrong per upload 0.112, gulls accuracy 0.833 (n=6)
+  delivery 0.8/0.95: accuracy 0.807, coverage 0.824, error when answering 0.020, wrong per upload 0.017, gulls accuracy 0.667 (n=6)
+  gated, new thresholds: accuracy 0.849, coverage 0.874, error when answering 0.029, wrong per upload 0.025, gulls accuracy 0.667 (n=6)
+  smart fusion: accuracy 0.774, coverage 0.791, error when answering 0.021, wrong per upload 0.017, gulls accuracy 0.667 (n=6)
+  gated - delivery, accuracy: +0.042 [95% CI +0.022, +0.064]: clear difference
+  gated - delivery, wrong per upload: +0.008 [95% CI +0.000, +0.020]: no clear difference
+  smart - delivery, accuracy: -0.034 [95% CI -0.061, -0.006]: clear difference
+  smart - delivery, wrong per upload: +0.000 [95% CI -0.014, +0.014]: no clear difference
+  chosen per fold: gated [(0.7, 0.8), (0.7, 0.7), (0.7, 0.8), (0.6, 0.8), (0.7, 0.8)], smart t [0.84, 0.86, 0.86, 0.78, 0.96]
+
+CHOICE: {'method': 'gated', 't_vote': 0.7, 't_solo': 0.8} (saved in weights\experiments\fusion\choice.json). Next step: --final, once.
