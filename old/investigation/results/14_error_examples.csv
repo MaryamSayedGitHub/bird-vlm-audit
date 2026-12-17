@@ -1,0 +1,17 @@
+figure,image_id,true,system,clip,specialist,vlm,token_prob
+errors_teammate_herring_gull.png,img_00023,American Herring Gull,California Gull,(not sure),(not sure),California Gull,0.1094
+errors_teammate_herring_gull.png,img_11138,American Herring Gull,American Robin,(not sure),(not sure),American Robin,0.1254
+errors_teammate_herring_gull.png,img_05782,American Herring Gull,Ring-billed Gull,American Herring Gull,Dark-eyed Junco,Ring-billed Gull,0.1321
+errors_teammate_herring_gull.png,img_09643,American Herring Gull,California Gull,California Gull,American Herring Gull,California Gull,0.3869
+errors_teammate_herring_gull.png,img_02721,American Herring Gull,Ring-billed Gull,Ring-billed Gull,Ring-billed Gull,Ring-billed Gull,0.4018
+errors_teammate_herring_gull.png,img_05559,American Herring Gull,California Gull,California Gull,California Gull,California Gull,0.4114
+errors_teammate_herring_gull.png,img_08990,American Herring Gull,California Gull,California Gull,California Gull,California Gull,0.4402
+errors_teammate_herring_gull.png,img_04484,American Herring Gull,California Gull,American Herring Gull,California Gull,California Gull,0.4467
+errors_delivered_system.png,img_05138,Ring-billed Gull,California Gull,California Gull,California Gull,Ring-billed Gull,0.5751
+errors_delivered_system.png,img_05162,Ring-billed Gull,California Gull,California Gull,Ring-billed Gull,California Gull,0.5098
+errors_delivered_system.png,img_06726,Ring-billed Gull,California Gull,California Gull,California Gull,California Gull,0.4729
+errors_delivered_system.png,img_06860,Ring-billed Gull,California Gull,California Gull,California Gull,Ring-billed Gull,0.6817
+errors_delivered_system.png,img_06865,Ring-billed Gull,Great Blue Heron,Ring-billed Gull,Great Blue Heron,Great Blue Heron,0.7825
+errors_delivered_system.png,img_08833,Ring-billed Gull,California Gull,California Gull,California Gull,California Gull,0.4219
+errors_delivered_system.png,img_10719,Ring-billed Gull,California Gull,California Gull,Ring-billed Gull,California Gull,0.632
+errors_delivered_system.png,img_06138,Savannah Sparrow,Song Sparrow,Song Sparrow,Song Sparrow,Lincoln's Sparrow,0.4433

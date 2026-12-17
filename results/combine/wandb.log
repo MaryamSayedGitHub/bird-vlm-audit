@@ -1,0 +1,32 @@
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from C:\Users\Maryam Sayed\_netrc.
+wandb: Currently logged in as: maryamsayed207 (maryamsayed207-me) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: setting up run 0dfym6go
+wandb: Tracking run with wandb version 0.31.3
+wandb: Run data is saved locally in D:\Cyshield\CVCY-VLM4_vision\results\wandb_local\wandb\run-20261217_094019-0dfym6go
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run combine
+wandb:  View project at https://forge.coreweave.com/wandb/maryamsayed207-me/cvcy-vlm4-vision
+wandb:  View run at https://forge.coreweave.com/wandb/maryamsayed207-me/cvcy-vlm4-vision/runs/0dfym6go
+wandb: updating run metadata; uploading artifact run-0dfym6go-evalscores-Y0zrrQ
+wandb: uploading artifact run-0dfym6go-evalscores-Y0zrrQ
+wandb: uploading requirements.txt; uploading media\table\eval\scores_0_03181c3a79995548ce7c.table.json; uploading wandb-summary.json
+wandb: uploading history steps 0-0, summary
+wandb: 
+wandb: Run summary:
+wandb: eval/result v2 + BioCLIP-2, lamb...
+wandb: 
+wandb:  View run combine at: https://forge.coreweave.com/wandb/maryamsayed207-me/cvcy-vlm4-vision/runs/0dfym6go
+wandb:  View project at: https://forge.coreweave.com/wandb/maryamsayed207-me/cvcy-vlm4-vision
+wandb: Synced 3 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\results\wandb_local\wandb\run-20261217_094019-0dfym6go\logs
+wandb: Tracking run with wandb version 0.31.3
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in D:\Cyshield\CVCY-VLM4_vision\results\wandb_local\wandb\offline-run-20261217_100250-0dfym6go
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run summary:
+wandb: eval/result v2 + BioCLIP-2, lamb...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync D:\Cyshield\CVCY-VLM4_vision\results\wandb_local\wandb\offline-run-20261217_100250-0dfym6go
+wandb: Find logs at: .\results\wandb_local\wandb\offline-run-20261217_100250-0dfym6go\logs

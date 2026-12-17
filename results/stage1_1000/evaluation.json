@@ -1,0 +1,567 @@
+{
+ "result": "dev, VLM alone accuracy 0.744 -> 0.748, +0.4 points [-2.0, +2.8]; not shown with 1,000 photos; val_v2, VLM alone accuracy 0.733 -> 0.752, +1.9 points [-0.3, +4.1]; system by usage, accuracy 0.551 -> 0.566, +1.5 [+0.1, +3.5]; system by usage, error 0.241 -> 0.223, -1.8 [-4.1, +0.7]",
+ "scores": [
+  {
+   "set": "dev",
+   "what": "VLM alone, every photo counts the same",
+   "measure": "accuracy",
+   "before": 0.744,
+   "now": 0.748,
+   "difference": 0.004,
+   "low": -0.02,
+   "high": 0.028
+  },
+  {
+   "set": "dev",
+   "what": "VLM alone, every photo counts the same",
+   "measure": "error",
+   "before": 0.2545,
+   "now": 0.2505,
+   "difference": -0.004,
+   "low": -0.028,
+   "high": 0.02
+  },
+  {
+   "set": "dev",
+   "what": "VLM alone, by usage",
+   "measure": "accuracy",
+   "before": 0.5233,
+   "now": 0.4837,
+   "difference": -0.0396,
+   "low": -0.0933,
+   "high": 0.0134
+  },
+  {
+   "set": "dev",
+   "what": "VLM alone, by usage",
+   "measure": "error",
+   "before": 0.4762,
+   "now": 0.5158,
+   "difference": 0.0397,
+   "low": -0.0134,
+   "high": 0.0935
+  },
+  {
+   "set": "val_v2",
+   "what": "VLM alone, every photo counts the same",
+   "measure": "accuracy",
+   "before": 0.7332,
+   "now": 0.7519,
+   "difference": 0.0187,
+   "low": -0.0027,
+   "high": 0.0413
+  },
+  {
+   "set": "val_v2",
+   "what": "VLM alone, every photo counts the same",
+   "measure": "error",
+   "before": 0.2668,
+   "now": 0.2481,
+   "difference": -0.0187,
+   "low": -0.0413,
+   "high": 0.0027
+  },
+  {
+   "set": "val_v2",
+   "what": "VLM alone, by usage",
+   "measure": "accuracy",
+   "before": 0.5399,
+   "now": 0.6134,
+   "difference": 0.0735,
+   "low": 0.024,
+   "high": 0.1359
+  },
+  {
+   "set": "val_v2",
+   "what": "VLM alone, by usage",
+   "measure": "error",
+   "before": 0.4601,
+   "now": 0.3866,
+   "difference": -0.0735,
+   "low": -0.1359,
+   "high": -0.024
+  },
+  {
+   "set": "val_v2",
+   "what": "System 0.5 / 0.8, by usage",
+   "measure": "accuracy",
+   "before": 0.5514,
+   "now": 0.5663,
+   "difference": 0.0149,
+   "low": 0.001,
+   "high": 0.0352
+  },
+  {
+   "set": "val_v2",
+   "what": "System 0.5 / 0.8, by usage",
+   "measure": "error",
+   "before": 0.2413,
+   "now": 0.2231,
+   "difference": -0.0183,
+   "low": -0.0409,
+   "high": 0.0065
+  },
+  {
+   "set": "val_v2",
+   "what": "System 0.5 / 0.8, every photo counts the same",
+   "measure": "accuracy",
+   "before": 0.722,
+   "now": 0.7351,
+   "difference": 0.0131,
+   "low": -0.0006,
+   "high": 0.0265
+  },
+  {
+   "set": "val_v2",
+   "what": "System 0.5 / 0.8, every photo counts the same",
+   "measure": "error",
+   "before": 0.1021,
+   "now": 0.0943,
+   "difference": -0.0078,
+   "low": -0.0209,
+   "high": 0.0045
+  }
+ ],
+ "species": {
+  "dev": {
+   "columns": [
+    "Species",
+    "Photos",
+    "Uploads",
+    "VLM right: before",
+    "VLM right: now"
+   ],
+   "rows": [
+    [
+     "All gulls",
+     "60",
+     "40.7%",
+     "26",
+     "19"
+    ],
+    [
+     "Ring-billed Gull",
+     "20",
+     "20.0%",
+     "11",
+     "5"
+    ],
+    [
+     "American Herring Gull",
+     "20",
+     "15.0%",
+     "0",
+     "0"
+    ],
+    [
+     "California Gull",
+     "20",
+     "5.7%",
+     "15",
+     "14"
+    ],
+    [
+     "Song Sparrow",
+     "20",
+     "14.0%",
+     "12",
+     "17"
+    ],
+    [
+     "Savannah Sparrow",
+     "20",
+     "11.0%",
+     "2",
+     "1"
+    ],
+    [
+     "House Sparrow",
+     "20",
+     "10.0%",
+     "19",
+     "16"
+    ],
+    [
+     "Lincoln's Sparrow",
+     "20",
+     "3.8%",
+     "8",
+     "8"
+    ],
+    [
+     "Downy Woodpecker",
+     "20",
+     "2.8%",
+     "9",
+     "14"
+    ],
+    [
+     "Hairy Woodpecker",
+     "20",
+     "2.3%",
+     "14",
+     "16"
+    ],
+    [
+     "Cooper's Hawk",
+     "20",
+     "1.9%",
+     "18",
+     "17"
+    ],
+    [
+     "Red-tailed Hawk",
+     "20",
+     "1.6%",
+     "19",
+     "19"
+    ],
+    [
+     "American Robin",
+     "20",
+     "1.4%",
+     "18",
+     "17"
+    ],
+    [
+     "Northern Cardinal",
+     "20",
+     "1.3%",
+     "19",
+     "19"
+    ],
+    [
+     "Blue Jay",
+     "20",
+     "1.1%",
+     "18",
+     "17"
+    ],
+    [
+     "Mallard",
+     "20",
+     "1.0%",
+     "18",
+     "18"
+    ],
+    [
+     "Canada Goose",
+     "20",
+     "0.9%",
+     "17",
+     "17"
+    ],
+    [
+     "Red-winged Blackbird",
+     "20",
+     "0.9%",
+     "15",
+     "16"
+    ],
+    [
+     "European Starling",
+     "20",
+     "0.8%",
+     "16",
+     "17"
+    ],
+    [
+     "American Crow",
+     "20",
+     "0.8%",
+     "16",
+     "15"
+    ],
+    [
+     "Mourning Dove",
+     "20",
+     "0.7%",
+     "18",
+     "19"
+    ],
+    [
+     "Black-capped Chickadee",
+     "20",
+     "0.7%",
+     "17",
+     "19"
+    ],
+    [
+     "House Finch",
+     "20",
+     "0.6%",
+     "18",
+     "20"
+    ],
+    [
+     "American Goldfinch",
+     "20",
+     "0.6%",
+     "19",
+     "19"
+    ],
+    [
+     "Dark-eyed Junco",
+     "20",
+     "0.6%",
+     "17",
+     "15"
+    ],
+    [
+     "Great Blue Heron",
+     "20",
+     "0.5%",
+     "19",
+     "19"
+    ]
+   ]
+  },
+  "val_v2": {
+   "columns": [
+    "Species",
+    "Photos",
+    "Uploads",
+    "VLM right: before",
+    "VLM right: now",
+    "System right / not sure / wrong: before",
+    "now"
+   ],
+   "rows": [
+    [
+     "All gulls",
+     "68",
+     "40.7%",
+     "24",
+     "28",
+     "22 / 25 / 21",
+     "23 / 26 / 19"
+    ],
+    [
+     "Ring-billed Gull",
+     "21",
+     "20.0%",
+     "11",
+     "16",
+     "5 / 9 / 7",
+     "6 / 8 / 7"
+    ],
+    [
+     "American Herring Gull",
+     "28",
+     "15.0%",
+     "0",
+     "0",
+     "7 / 8 / 13",
+     "7 / 10 / 11"
+    ],
+    [
+     "California Gull",
+     "19",
+     "5.7%",
+     "13",
+     "12",
+     "10 / 8 / 1",
+     "10 / 8 / 1"
+    ],
+    [
+     "Song Sparrow",
+     "6",
+     "14.0%",
+     "5",
+     "6",
+     "5 / 1 / 0",
+     "5 / 1 / 0"
+    ],
+    [
+     "Savannah Sparrow",
+     "14",
+     "11.0%",
+     "2",
+     "1",
+     "9 / 4 / 1",
+     "9 / 4 / 1"
+    ],
+    [
+     "House Sparrow",
+     "18",
+     "10.0%",
+     "15",
+     "16",
+     "14 / 3 / 1",
+     "14 / 3 / 1"
+    ],
+    [
+     "Lincoln's Sparrow",
+     "29",
+     "3.8%",
+     "15",
+     "14",
+     "11 / 17 / 1",
+     "11 / 15 / 3"
+    ],
+    [
+     "Downy Woodpecker",
+     "17",
+     "2.8%",
+     "6",
+     "12",
+     "7 / 1 / 9",
+     "9 / 2 / 6"
+    ],
+    [
+     "Hairy Woodpecker",
+     "27",
+     "2.3%",
+     "21",
+     "20",
+     "19 / 5 / 3",
+     "19 / 5 / 3"
+    ],
+    [
+     "Cooper's Hawk",
+     "32",
+     "1.9%",
+     "28",
+     "28",
+     "24 / 7 / 1",
+     "25 / 6 / 1"
+    ],
+    [
+     "Red-tailed Hawk",
+     "32",
+     "1.6%",
+     "28",
+     "28",
+     "30 / 2 / 0",
+     "29 / 3 / 0"
+    ],
+    [
+     "American Robin",
+     "16",
+     "1.4%",
+     "14",
+     "15",
+     "12 / 3 / 1",
+     "13 / 2 / 1"
+    ],
+    [
+     "Northern Cardinal",
+     "24",
+     "1.3%",
+     "23",
+     "23",
+     "23 / 1 / 0",
+     "23 / 1 / 0"
+    ],
+    [
+     "Blue Jay",
+     "19",
+     "1.1%",
+     "15",
+     "14",
+     "16 / 2 / 1",
+     "15 / 2 / 2"
+    ],
+    [
+     "Mallard",
+     "26",
+     "1.0%",
+     "25",
+     "25",
+     "25 / 0 / 1",
+     "25 / 0 / 1"
+    ],
+    [
+     "Canada Goose",
+     "22",
+     "0.9%",
+     "21",
+     "20",
+     "20 / 2 / 0",
+     "20 / 2 / 0"
+    ],
+    [
+     "Red-winged Blackbird",
+     "16",
+     "0.9%",
+     "12",
+     "10",
+     "9 / 6 / 1",
+     "11 / 4 / 1"
+    ],
+    [
+     "European Starling",
+     "27",
+     "0.8%",
+     "21",
+     "21",
+     "19 / 6 / 2",
+     "20 / 6 / 1"
+    ],
+    [
+     "American Crow",
+     "22",
+     "0.8%",
+     "20",
+     "20",
+     "20 / 2 / 0",
+     "20 / 2 / 0"
+    ],
+    [
+     "Mourning Dove",
+     "21",
+     "0.7%",
+     "21",
+     "21",
+     "21 / 0 / 0",
+     "21 / 0 / 0"
+    ],
+    [
+     "Black-capped Chickadee",
+     "24",
+     "0.7%",
+     "21",
+     "20",
+     "19 / 5 / 0",
+     "20 / 4 / 0"
+    ],
+    [
+     "House Finch",
+     "18",
+     "0.6%",
+     "13",
+     "14",
+     "15 / 3 / 0",
+     "15 / 3 / 0"
+    ],
+    [
+     "American Goldfinch",
+     "14",
+     "0.6%",
+     "13",
+     "14",
+     "13 / 1 / 0",
+     "13 / 1 / 0"
+    ],
+    [
+     "Dark-eyed Junco",
+     "23",
+     "0.6%",
+     "12",
+     "15",
+     "16 / 6 / 1",
+     "17 / 5 / 1"
+    ],
+    [
+     "Great Blue Heron",
+     "21",
+     "0.5%",
+     "18",
+     "18",
+     "18 / 3 / 0",
+     "17 / 4 / 0"
+    ]
+   ]
+  }
+ }
+}

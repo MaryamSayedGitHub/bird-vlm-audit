@@ -1,0 +1,13 @@
+{
+  "_comment": "Training images per species for train.py --per-class. Names: common or scientific. Unlisted species get 'default'. Boosted groups are the ones CLIP and the specialist confuse most and that the app gets most (see report).",
+  "default": 120,
+  "Ring-billed Gull": 360,
+  "American Herring Gull": 360,
+  "California Gull": 360,
+  "Song Sparrow": 240,
+  "Savannah Sparrow": 240,
+  "Lincoln's Sparrow": 240,
+  "House Sparrow": 240,
+  "Downy Woodpecker": 240,
+  "Hairy Woodpecker": 240
+}

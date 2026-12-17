@@ -1,0 +1,406 @@
+{
+ "result": "v2 + BioCLIP-2, lambda 2: accuracy 65.0% -> 87.3%, error 18.0% -> 2.3%",
+ "scores": [
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 0.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9166998689277789,
+   "difference": 0.26667743017098444,
+   "low": 0.1921847122731646,
+   "high": 0.3299759878548766
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 0.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.08208994614009323,
+   "difference": -0.09794970413280436,
+   "low": -0.16551031674200228,
+   "high": -0.031116897182574696
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 1.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9105098190691784,
+   "difference": 0.26048738031238394,
+   "low": 0.18640748022763143,
+   "high": 0.32490620774984263
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 1.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.05670331268351788,
+   "difference": -0.1233363375893797,
+   "low": -0.19028778883300915,
+   "high": -0.05617584740794676
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 1.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8839578977690961,
+   "difference": 0.23393545901230162,
+   "low": 0.16632397734484525,
+   "high": 0.2926480015046404
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 1.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.03150980331722077,
+   "difference": -0.1485298469556768,
+   "low": -0.21477246773915623,
+   "high": -0.08050275155054834
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 2.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8732550076109957,
+   "difference": 0.22323256885420129,
+   "low": 0.15513149019938777,
+   "high": 0.2820893418090586
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 2.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.022802994355102385,
+   "difference": -0.1572366559177952,
+   "low": -0.22499739512036443,
+   "high": -0.08776055631556341
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 3.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8356561664132048,
+   "difference": 0.1856337276564104,
+   "low": 0.1198962527626046,
+   "high": 0.24839375330538419
+  },
+  {
+   "system": "v2 + BioCLIP-2",
+   "lambda": 3.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.015966318409741706,
+   "difference": -0.16407333186315587,
+   "low": -0.23096427793111776,
+   "high": -0.09329976502881417
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 0.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9171415615863775,
+   "difference": 0.26711912282958306,
+   "low": 0.1943518386572021,
+   "high": 0.3304895796508853
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 0.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.08138543971293744,
+   "difference": -0.09865421055996015,
+   "low": -0.16810121665139247,
+   "high": -0.030904121776053423
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 1.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.903257614829489,
+   "difference": 0.2532351760726945,
+   "low": 0.1813529247215869,
+   "high": 0.3159653605987742
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 1.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.06371458094272531,
+   "difference": -0.11632506933017228,
+   "low": -0.18575888526502835,
+   "high": -0.04890820956559394
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 1.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8825720195749839,
+   "difference": 0.23254958081818944,
+   "low": 0.16237864976318742,
+   "high": 0.29500584202012564
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 1.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.04295193787050582,
+   "difference": -0.13708771240239176,
+   "low": -0.20515596948942086,
+   "high": -0.06683170204544406
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 2.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8772466660860081,
+   "difference": 0.22722422732921366,
+   "low": 0.15747767173272684,
+   "high": 0.2890619784833185
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 2.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.031092754998697812,
+   "difference": -0.14894689527419977,
+   "low": -0.2178347574261124,
+   "high": -0.07990242233931186
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 3.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8503618508318879,
+   "difference": 0.20033941207509343,
+   "low": 0.13172095558843094,
+   "high": 0.26677753706155877
+  },
+  {
+   "system": "v2 + BioCLIP-2 on the cut photo",
+   "lambda": 3.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.017381755555890895,
+   "difference": -0.1626578947170067,
+   "low": -0.230241269027788,
+   "high": -0.09251506168832292
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 0.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9319406465399449,
+   "difference": 0.28191820778315047,
+   "low": 0.2059238409361032,
+   "high": 0.3469468237102295
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 0.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.06126839551999039,
+   "difference": -0.1187712547529072,
+   "low": -0.1871963506358441,
+   "high": -0.04861862843969741
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 1.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9173949923232296,
+   "difference": 0.2673725535664352,
+   "low": 0.19201118899551783,
+   "high": 0.3321835277139643
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 1.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.04253575923486788,
+   "difference": -0.1375038910380297,
+   "low": -0.20631958264240563,
+   "high": -0.06870844436812751
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 1.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8941001930739992,
+   "difference": 0.2440777543172048,
+   "low": 0.1751268416793539,
+   "high": 0.306470576123603
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 1.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.031766806846889664,
+   "difference": -0.14827284342600794,
+   "low": -0.21588535272250706,
+   "high": -0.07959877223410586
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 2.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8585163156243955,
+   "difference": 0.208493876867601,
+   "low": 0.13902499726494572,
+   "high": 0.26771032849659954
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 2.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.02775082035693098,
+   "difference": -0.1522888299159666,
+   "low": -0.21973145039032826,
+   "high": -0.08405004781613827
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 3.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8237383198510321,
+   "difference": 0.17371588109423763,
+   "low": 0.10512008360896585,
+   "high": 0.23871306450131946
+  },
+  {
+   "system": "BioCLIP-2 alone",
+   "lambda": 3.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.013820910956861155,
+   "difference": -0.16621873931603642,
+   "low": -0.23286264605221163,
+   "high": -0.0961723115562329
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 0.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9237472060350559,
+   "difference": 0.27372476727826145,
+   "low": 0.19582621786772272,
+   "high": 0.33886279675255876
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 0.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.07110528053940213,
+   "difference": -0.10893436973349546,
+   "low": -0.17714950404525812,
+   "high": -0.041489337527645276
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 1.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.9175712646096715,
+   "difference": 0.2675488258528771,
+   "low": 0.19162723752028019,
+   "high": 0.33164562871127673
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 1.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.06460763075302245,
+   "difference": -0.11543201951987514,
+   "low": -0.18362879116896,
+   "high": -0.04813958006229754
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 1.5,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8899862316711583,
+   "difference": 0.23996379291436387,
+   "low": 0.17082114492883874,
+   "high": 0.30018653829832603
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 1.5,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.04583360630073091,
+   "difference": -0.13420604397216668,
+   "low": -0.19938539209764505,
+   "high": -0.068380241018755
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 2.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8739841700482722,
+   "difference": 0.22396173129147778,
+   "low": 0.1564818489433842,
+   "high": 0.28281074479707596
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 2.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.024435552210900886,
+   "difference": -0.1556040980619967,
+   "low": -0.2208572904352139,
+   "high": -0.08657365519807743
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 3.0,
+   "measure": "accuracy",
+   "before": 0.6500224387567944,
+   "now": 0.8368280532344368,
+   "difference": 0.18680561447764232,
+   "low": 0.12333471581746508,
+   "high": 0.24505894260303102
+  },
+  {
+   "system": "stage2_v2 (vision trained) + BioCLIP-2",
+   "lambda": 3.0,
+   "measure": "error when answering",
+   "before": 0.1800396502728976,
+   "now": 0.014291733927955984,
+   "difference": -0.1657479163449416,
+   "low": -0.23268957398484663,
+   "high": -0.09467397259096391
+  }
+ ],
+ "species": {}
+}

@@ -1,1 +1,0 @@
-{"_timestamp":1.7973674201796496e+09,"dev/error_when_answering_at_0.8":0.015,"gpu/util_pct":0,"gpu/power_w":8.35,"dev/coverage_at_0.8":0.532,"gpu/minutes":0.17,"_runtime":0.793,"dev/error_when_answering_at_0.95":0.009,"gpu/temp_c":48,"dev/accuracy":0.742,"train/step":120,"dev/coverage_at_0.95":0.466,"gpu/mem_mib":0,"train/loss":0.0742,"_wandb":{"runtime":0.793},"_step":13}

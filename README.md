@@ -1,414 +1,232 @@
-# CVCY-VLM4: auditing and fine-tuning a bird-species VLM
+# CVCY-VLM4: a bird-species system with a fine-tuned VLM and BioCLIP-2
 
-A bird-identification app combines three components: CLIP, a species specialist and a small VLM (Qwen3-VL-2B-Instruct). After the teammate fine-tuned the VLM, validation accuracy went up but **users reported more wrong suggestions**. This repo shows what went wrong, how the data was audited, how I fine-tuned my own VLM, and how the final system was chosen.
+A bird-identification app combines CLIP, a species specialist and a small VLM (Qwen3-VL-2B-Instruct). After a teammate fine-tuned the VLM, validation accuracy went up but **users reported more wrong suggestions**. The first part of this project (folder [`old/`](old/README.md)) audited the data, built a fair split, fine-tuned my own VLM (v2) and delivered a fusion rule. This part tries to improve that system, and ships the result.
 
-**Final report (PDF):** [`docs/final/final_report.pdf`](docs/final/final_report.pdf)
-
-> Every number below comes from [`docs/NUMBERS.md`](docs/NUMBERS.md), which gives the file, date and command behind each one. Numbers that are not confirmed are listed in the section "Not confirmed" and are not used as facts.
+**Final report (PDF):** [`report/final_report.pdf`](report/final_report.pdf)
 
 ## 1. The result in short
 
-On 536 validation images from observers that none of the VLMs saw in training, weighted by how often each species is uploaded to the app:
+On 894 photos from observers that none of the models saw in training (`val_v2` 536 + 358 more), weighted by how often each species is uploaded to the app:
 
-| System | Accuracy | "Not sure" | Error when answering |
-|---|---|---|---|
-| Teammate's VLM with the old rule (deployed, synonyms fixed) | 71.7% [65.5, 77.8] | 0% | 28.3% [22.2, 34.5] |
-| **Delivered: my VLM (v2) with `fuse.py`** | 58.2% [50.8, 65.2] | 30.5% | **16.3%** [10.0, 23.0] |
+| System | Accuracy | Error when answering | Speed, p50 (batch 8) | GPU memory, peak reserved |
+|---|---|---|---|---|
+| First delivery: v2 + CLIP + specialist, `old/fuse.py` 0.5 / 0.8 | 65.0% | 18.0% | 0.58 to 0.72 s | 3.4 GB |
+| **Delivered now: v2 + BioCLIP-2** | **87.3%** | **2.3%** | **0.68 s** | **4.9 GB** |
+| Difference, 95% interval | **+22.3 points [+15.5, +28.2]** | **−15.7 points [−22.5, −8.8]** | | |
 
-The delivered system is wrong much less often when it answers (−12.0 points [−17.9, −6.7]), but it answers less often, so its accuracy is lower (−13.5 points [−20.2, −7.9]). A "not sure" counts as not right. The gain comes from the fusion rule and the real confidence, not from a better VLM: the teammate's VLM inside the same rule does about as well (Section 7).
-
-### The story in one table
-
-| # | Step | What I found or did | Result |
-|---|---|---|---|
-| 1 | Data audit | Duplicates, near-duplicates, shared observers, seasonal skew, licences | [Section 3](#3-step-1-data-audit) |
-| 2 | Fair split | Observer-disjoint split, 536 validation images | [Section 4](#4-step-2-a-fair-split) |
-| 3 | Why users saw more errors | The gain is on balanced data. American Herring Gull got worse, and the system never says "not sure" | Herring Gull wrong suggestions 42.6% → 61.7%; usage-weighted total: no clear change ([Section 5](#5-step-3-why-users-saw-more-errors)) |
-| 4 | Fine-tune my own VLM | LoRA on Qwen3-VL-2B, 4,440 images, 555 steps | VLM alone 81.2% ([Section 6](#6-step-4-fine-tuning-my-vlm)) |
-| 5 | Extra training targets | Field marks and a stated confidence teach nothing useful: the marks are recited, even for photos without a bird | Same accuracy with and without them, 81.5% ([Section 6](#what-do-the-training-targets-teach-beyond-the-species)) |
-| 6 | Whole-system decision | Gated fusion rule, thresholds, confidence intervals | 73.1% accuracy, 5.6% wrong per upload; usage-weighted 58.2% and 11.3% ([Section 7](#7-step-5-the-whole-system-and-the-thresholds)) |
-| 7 | Try to beat v2 | Prompts, learning rates, and 10,092 training images (v3) | No clear gain, so v2 is shipped ([Section 6](#can-v2-be-improved-prompt-learning-rate-more-data)) |
-| 8 | Where it still fails | Gulls | 38.2% system accuracy on gulls ([Section 8](#8-step-6-where-it-still-fails-gulls)) |
+- **Better in both measures at the same time**, and clearly: both intervals are far from 0. Out of 100 uploads the system now names the right species about 87 times instead of 65, and when it names a species it is wrong about 2 times in 100 instead of 18.
+- The new numbers are honest about learning: every photo is answered by a system that learned on other observers (nested cross-validation, Section 5). The operating point (lambda 2) was fixed before the first run.
+- The first delivery's numbers are optimistic (its thresholds were set after seeing `val_v2`), so the real gap is, if anything, larger.
+- Inside the 2 s and 8 GB limits; the model sizes are in Section 7.
 
 ```mermaid
 flowchart LR
-    A[Image] --> B[CLIP]
-    A --> C[Specialist]
-    A --> D[Fine-tuned VLM<br/>Qwen3-VL-2B + LoRA]
-    B --> E[fuse.py<br/>gated rule]
-    C --> E
-    D -->|token_prob| E
-    E --> F[species or not sure]
+    A[Photo] --> B[Fine-tuned VLM<br/>Qwen3-VL-2B + LoRA v2]
+    A --> C[BioCLIP-2<br/>photo against 25 species names]
+    B -->|species and token_prob| D[fuse.py<br/>calibrated product]
+    C -->|25 probabilities| D
+    D --> E[species, or not sure]
 ```
+
+### What was tried after the first delivery
+
+| # | Idea | Result | Section |
+|---|---|---|---|
+| 1 | Train the vision part of the VLM too, on 1,000 photos | No clear change: +0.4 points [−2.0, +2.8] on 500 dev photos | 4 |
+| 2 | Same, on the 4,440 photos of v2 | VLM alone clearly better: +3.7 [+0.9, +6.6]. Whole system by usage: +2.9 [−0.8, +6.7], not clear | 4 |
+| 3 | Is the VLM wrong more often on small birds? | Yes, −5.6 points for the smaller half; not for the look-alike species | 4 |
+| 4 | Cut the photo around the bird | No clear change: +0.4 [−1.5, +2.5] | 4 |
+| 5 | **Add BioCLIP-2** | **+22.3 points accuracy, −15.7 points error** | 5 |
 
 ## 2. How to run
 
-GPU with 8 GB. From the project root:
+GPU with 8 GB. Copy the photos of the assignment to `data/images/`. From this folder:
 
 ```bash
-uv run python split.py --near-dups near_dups.csv --out data/split_v2.csv
-uv run python train.py --per-class configs/per_class_v2.json --out weights/adapter_v2
-uv run python predict.py --images data/images --adapter weights/adapter_v2 --out out/vlm.jsonl
-uv run python fuse.py --components components --vlm out/vlm.jsonl --out out/final.jsonl
-```
-
-On a new folder of images without labels (the hidden set), only these two commands are needed. `DIR` in the second one holds `hidden_clip.jsonl` and `hidden_specialist.jsonl`:
-
-```bash
+uv sync
 uv run python predict.py --images DIR --out vlm.jsonl
 uv run python fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl
 ```
 
-- `uv run python` and `.venv\Scripts\python.exe` (used below, Windows) run the same environment.
-- `split.py` needs `near_dups.csv`, the list of near-duplicates from the audit. Without `--near-dups` two near-duplicate training images stay in (`img_00707`, `img_08701`), and the split is not the one used here.
-- `predict.py` writes one VLM answer per image. Its default adapter is `weights/adapter_v2`, the shipped one, and its default batch size is 8.
-- `fuse.py` (root) is the file that runs on the hidden set.
-- Each output line is `{"image_id", "species"}`, with `"species": ""` meaning "not sure".
+- `predict.py` runs the VLM (adapter `weights/adapter_v2`) and BioCLIP-2 on every photo in `DIR`. One line per photo, also for a photo that cannot be read.
+- `fuse.py` joins them (`weights/combine/params.json`) and writes `{"image_id", "species"}` per photo, `""` = not sure.
+- `--components` is optional. It is read only so that a photo seen by CLIP or the specialist but missing from `vlm.jsonl` still gets a line. Their answers are not used (Section 5).
+- The base models are downloaded on the first run at fixed revisions: Qwen/Qwen3-VL-2B-Instruct and imageomics/bioclip-2.
+- A check that runs these two commands on 24 renamed photos and one broken file: `uv run python src/check_delivery.py` (Section 7).
+
+Training and the split, as in the first delivery:
+
+```bash
+uv run python split.py --near-dups data/near_dups.csv --out data/split_v2.csv
+uv run python train.py --config stage2_v2
+```
+
+`train.py` uses a config from `configs/`. v2 itself was trained by `old/train.py` with `configs/per_class_v2.json`; `stage2_v2` repeats that recipe with the vision part learning too (Section 4).
 
 ### Project map
 
 | Read in this order | Path | Content |
 |---|---|---|
-| 1 | `docs/final/final_report.pdf` | The final report |
-| 2 | `README.md` | The full story and the commands |
-| 3 | `split.py`, `train.py`, `predict.py`, `fuse.py` | The pipeline: the four entry points |
-| | `my_vlm.py` | Everything that touches the model: prompt, loading, training example, generation and `token_prob`. Used by `train.py` and `predict.py` |
-| | `configs/per_class_v2.json` | Training images per species for v2 |
-| | `weights/adapter_v2/` | **The shipped adapter.** `weights/adapter/` (v1) is unfinished and not used |
-| 4 | `data_issues.csv`, `near_dups.csv`, `md5_groups.csv` | Data problems with ids and evidence; the duplicate lists behind them |
+| 1 | `report/final_report.pdf` | The final report |
+| 2 | `README.md` | This file |
+| 3 | `predict.py`, `fuse.py` | The delivered system; the code is in `src/final.py` |
+| | `src/combine.py` | How the two models are joined, and its evaluation |
+| | `src/bioclip.py` | BioCLIP-2 scores |
+| | `src/my_vlm.py` | Everything that touches the VLM: prompt, loading, training example, `token_prob` |
+| | `weights/adapter_v2/` | The VLM adapter (LoRA, 67 MB) |
+| | `weights/combine/params.json` | What `fuse.py` learned (4 numbers, a 25 x 25 table and the species mix) |
+| 4 | `results/EXPERIMENTS.md` | Every run after the first delivery, also the failed ones, written by the scripts |
+| | `results/` | The outputs: `combine/combine.md`, `stage2_v2/evaluation.md`, `bird_size.md`, ... |
+| | `old/` | The first delivery, unchanged: data audit, split, v2, the fusion rule, 42 fusion experiments. Start with [`old/README.md`](old/README.md) |
 
-| Evidence, open when needed | Content |
+| Other code in `src/` | Content |
 |---|---|
-| `v3/` | Scripts for the final numbers, the thresholds, the claims and the later experiments. Commands in [`v3/README.md`](v3/README.md) |
-| `investigation/` | Earlier evaluation scripts and the shared code `evalkit.py`. Guide in [`investigation/README.md`](investigation/README.md) |
-| `investigation/results/` | Output of every script |
-| [`docs/NUMBERS.md`](docs/NUMBERS.md) | Every number with its file, date and command |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Work log, in order |
-| `report/` | Data-audit log (`steps.md`) with its tables and figures |
+| `train.py`, `configs/stage*.json`, `configs/exp_*.json` | Training with LoRA on the vision part too; heat stop, `--resume` |
+| `predict.py`, `evaluate.py` | VLM answers for a list of photos; comparison against the language-only VLM |
+| `bird_size.py`, `crop.py` | Bird finder (Faster R-CNN, COCO) and the cut around the bird |
+| `system.py`, `check_delivery.py` | Speed and memory of the whole system; the delivery check |
+| `monitor_gpu.py`, `wandb_watch.py`, `wandb_link.py` | GPU temperature monitor; sending runs to Weights & Biases |
 
-Given with the assignment: `CVCY-VLM4.pdf`, `data/`, `components/`, `app_uploads.csv`, `taxonomy.csv`, `schema.json`.
+## 3. The first delivery in short
 
-The assignment also had the teammate's code, `teammate/` and `vlm/`. It is not in this project. The idea of `token_prob` comes from that code, where the deployed setting did not use it; `my_vlm.py` is my own version and gives the same answers (check in [`docs/NUMBERS.md`](docs/NUMBERS.md), section 23). Only `v3/16_training_targets.py` still needs a file from there, `teammate/field_marks.json`: copy it from the assignment to run that script again.
+Details and every number: [`old/README.md`](old/README.md) and [`old/docs/NUMBERS.md`](old/docs/NUMBERS.md).
 
-## 3. Step 1: data audit
+- **Data audit:** exact and near-duplicates, 625 of 1,161 old validation photos from observers also in training, species-name synonyms, seasonal skew, licences (94.8% CC-BY-NC), photos with no bird. Listed with ids in [`old/data_issues.csv`](old/data_issues.csv).
+- **Fair split:** no observer on both sides; 536 validation photos (`val_v2`).
+- **Why users saw more errors:** the teammate's gain is on balanced data. For the species people upload most it is not clear, it is worse for American Herring Gull (wrong suggestions 42.6% → 61.7%), and the system never says "not sure".
+- **My VLM, v2:** LoRA on Qwen3-VL-2B, 4,440 photos with more gulls, sparrows and woodpeckers. VLM alone 81.2% on `val_v2`. Prompts, learning rates and 10,092 photos (v3) gave no clear gain.
+- **Fusion rule:** CLIP and the specialist vote, the VLM votes at `token_prob` ≥ 0.5 and answers alone at ≥ 0.8. 66.5% accuracy and 17.4% error when answering on `val_v2` by usage (63.3% and 18.4% in nested cross-validation).
+- **Late experiments:** 42 fusion methods, 295 operating points ([`old/EXPERIMENTS.md`](old/EXPERIMENTS.md)). BioCLIP-2 was found there and not shipped then, because speed and memory were not measured. Section 5 does that.
 
-I checked the 11,148 images (25 species) for anything that would make validation misleading. Full log: [`report/steps.md`](report/steps.md); table: [`docs/tables/issues_summary.csv`](docs/tables/issues_summary.csv).
+## 4. Can the VLM itself get better?
 
-| Problem | What I found | Technique |
-|---|---|---|
-| Exact duplicates | 6 MD5 groups, 13 images. One group has two different species labels (`img_00241`, `img_00750`): at least one label is wrong | MD5 hash of every file |
-| Near-duplicates | 152 validation images have a training image at dHash distance ≤ 4; 31 pairs have a different species | dHash (9x8 grayscale), Hamming ≤ 4 |
-| Observer overlap (leakage) | 625 of 1,161 old validation images share an observer with the training set | Count observers in both splits |
-| Seasonal skew | About 80% of images are from April to July | Count by month |
-| Licences | 4,808 of 5,073 attribution rows are CC-BY-NC (94.8%) | Count the licence column |
-| Synonyms | The specialist writes old species names on 120 of 1,161 validation images | Map names through `taxonomy.csv` |
-| No visible bird | At least 3 validation photos show only a nest or eggs | Seen by eye |
-| Old dates, missing region | 51 images dated before 2008; 35 rows without region. The model does not see either | Metadata checks |
+All in this folder: `src/train.py`, `src/evaluate.py`, log in `results/EXPERIMENTS.md`. Same photos, prompt, order and settings as v2; the only change is that LoRA also covers the vision part and the projector (6.3 M and 0.9 M more numbers that learn, 24.6 M in all).
 
-<table>
-<tr>
-<td><img src="docs/figures/near_dup_hamming.png" alt="Near-duplicate distances"></td>
-<td><img src="docs/figures/observer_leakage.png" alt="Observer leakage"></td>
-</tr>
-<tr>
-<td><img src="docs/figures/months.png" alt="Images per month"></td>
+**Rule fixed before the first run:** a change counts only if the 95% interval of the paired difference is above 0.
 
-</tr>
-</table>
-
-**Near-duplicates: the same photo in validation (left) and in training (right).** These are the 12 closest pairs (dHash distance 0). By eye, all 12 are the same photo. This could make validation too easy, but I measured no such effect (table below).
-
-<img width="1592" height="856" alt="ex_near_duplicates" src="https://github.com/user-attachments/assets/12e05b1b-70a3-4689-b4ed-6800e7764213" />
-
-
-**Exact duplicates** (same file, byte for byte; 6 groups, 13 images, none crossing train and validation):
-
-| image_id | split | species | observer | MD5 (first 8) |
-|---|---|---|---|---|
-| img_05894, img_09260 | train | *Leuconotopicus villosus* | 30845 | 09c40d74 |
-| img_02742, img_07345 | val | *Corvus brachyrhynchos* | 20633 | 0ffa0b89 |
-| **img_00241** | train | ***Cyanocitta cristata*** | 9476 | 1fdcccdf |
-| **img_00750** | train | ***Poecile atricapillus*** | 9476 | 1fdcccdf |
-| img_05680, img_07365 | train | *Cardinalis cardinalis* | 6140 | 613b1a49 |
-| img_00735, img_07130, img_08637 | train | *Anas platyrhynchos* | 25532 | 8217bd90 |
-| img_02575, img_06195 | train | *Spinus tristis* | 16901 | f75f094a |
-
-The bold rows are the same file with two different species labels, so at least one label is wrong (not decided yet).
-
-### How much does each problem change the results?
-
-Measured on the old validation set (1,161 images). Command: `.venv\Scripts\python.exe v3\14_claims_and_data.py`.
-
-| Problem | Size | Measured effect |
-|---|---|---|
-| Species-name synonyms | Specialist uses old names, such as *Accipiter cooperii* | Specialist 66.0% → 72.8%; "before" system 70.5% → 77.2%. Without the fix, the teammate's gain looks like 14.2 points instead of 7.5 |
-| Observer in both splits | 625 of 1,161 val images | Teammate system 82.1% on new observers vs 84.7% on all of val (2.6 points lower). But the base VLM, which was never trained on this data, shows a similar gap (55.0% vs 47.8%), so the shared images may simply be easier. Leakage is possible, not proven |
-| Near-duplicates of train images | 152 val images; 150 also share the observer | No inflation found: teammate VLM 81.6% on them vs 84.0% on the rest, −2.5 points [−9.4, +4.2] |
-| Seasonal skew | 80% of images from April to July | No clear effect: teammate system 84.3% in April to July vs 86.0% in other months, −1.7 points [−7.4, +4.1] (229 images outside the season) |
-| Balanced val, unbalanced app | Gulls are 40.7% of uploads | The largest effect: teammate system 84.7% plain vs 74.3% usage-weighted |
-| Same photo counted twice in val | 1 pair | At most 1 image in 1,161 |
-| Photos without a visible bird | At least 3 val_v2 images of American Herring Gull show only a nest or eggs (`img_00023`, `img_11138`, `img_05782`) | Not measured: found by eye in the error examples, not searched for systematically |
-
-The fixes: `split.py` removes the observer overlap, `fuse.py` maps synonyms, and Section 7 reports usage-weighted numbers.
-
-## 4. Step 2: a fair split
-
-`split.py` builds an **observer-disjoint** split ([`data/split_v2.csv`](data/split_v2.csv)): no observer appears in both train and validation. Evaluation set: 536 images (`data/val_v2_ids.txt`), training set: 4,440 images used for v2. All numbers below are on these 536 images, unless the text says otherwise. Some species have few images here (minimum 6, median 21), so per-species numbers are noisy.
-
-**The teammate's model on observers it never saw.** The 536 images come from observers with no photo in the teammate's training set:
-
-| Teammate | Reported split (1,161 images) | New observers only (536 images) |
-|---|---|---|
-| VLM alone | 83.7% | 81.5% |
-| Whole system, old rule | 84.7% | 82.1% |
-| Whole system, weighted by app usage | 74.3% | 71.7% |
-
-The numbers are 2 to 3 points lower. This does not prove leakage: the base model, never trained on this data, shows a similar gap (Section 3).
-
-## 5. Step 3: why users saw more errors
-
-**Short answer: both sides are partly right.** On a balanced validation set the new system is better. For the species people upload most, it is not clearly better, and it is worse for the American Herring Gull, 15% of all uploads. It also never says "not sure".
-
-All numbers in this section: `.venv\Scripts\python.exe v3\14_claims_and_data.py`, result in `investigation/results/14_claims_and_data.txt`. 95% intervals resample observers (4,000 samples).
-
-### Each claim of the teammate
-
-| Claim in `teammate/notes.md` | Verdict | Evidence (old val, 1,161 images) |
-|---|---|---|
-| 1. VLM is 32 points better than the base model | **True** for the VLM alone, but not what users see | 83.7% vs 51.7%, +32.0 points [+28.8, +35.4]. As deployed, its wrong answers per upload went from 4.3% to 16.3%, because it no longer abstains |
-| 2. Better calibrated (ECE 0.11 vs 0.38) | **Misleading** | ECE is 0.113, but the stated confidence is 0.95 on all 1,161 images, so it cannot separate right from wrong. The ignored `token_prob` can: ECE 0.016, and it ranks a right answer above a wrong one 91.6% of the time |
-| 3. System improved by 7.9 points | **True on balanced data, not shown for wrong suggestions in the app** | Plain accuracy +7.5 points [+5.0, +10.1]. Weighted by app usage, accuracy is +6.0 [+0.8, +11.1], but wrong suggestions per upload change by −2.3 [−7.4, +2.9]: no clear change |
-| 4. CLIP is the weakest, drop it | **Wrong decision** | With synonyms fixed, CLIP and the specialist are equal on plain accuracy (72.9% vs 72.8%). CLIP is weaker weighted by app usage (54.2% vs 64.9%), but removing it from the delivered rule costs 7.2 points of accuracy [−9.2, −5.4] |
-| 5. No leakage | **Incomplete** | No observation is shared, but 625 of 1,161 val images come from observers that are also in train |
-
-### Where the users are right
-
-| American Herring Gull (47 images) | Before | After |
-|---|---|---|
-| Wrong suggestions | 42.6% | **61.7%** |
-
-The new system calls 18 of these 47 gulls California Gull and 10 Ring-billed Gull. This alone adds 2.9 points of wrong suggestions over all app uploads. Ring-billed Gull improved by a similar amount (−2.6 points), so the total hides it. With about 47 images per species, single-species changes are noisy.
-
-![Herring Gull errors](docs/figures/errors_teammate_herring_gull.png)
-
-I cannot confirm from this data that wrong suggestions rose in total: there are no user reports to check, and the measured total change is unclear. A further visible change is that "not sure" disappeared (2.8% → 0% of images).
-
-### What fixes it: the fusion rule together with the real confidence
-
-Same teammate adapter, weighted by app usage:
-
-| Setting | Accuracy | "Not sure" | Wrong per upload |
-|---|---|---|---|
-| Deployed: stated confidence, old rule | 74.3% | 0% | 25.7% |
-| `token_prob` ≥ 0.99 as before, old rule | 69.6% | 4.0% | 26.3% |
-| **`token_prob` inside the gated rule of `fuse.py`** | 59.6% | 32.6% | **7.8%** |
-
-Restoring the old confidence setting alone does **not** help: when the VLM abstains, the old rule still answers with the specialist or CLIP. The gated rule does help, at the price of many more "not sure" answers.
-
-![Calibration](docs/figures/fig2_calibration.png)
-
-`token_prob` is honest: above 0.99 the answers are right 99% of the time or more, while below 0.5 only 22% to 35% are right (`val_v2`).
-
-![Usage vs balanced](docs/figures/usage_vs_balanced.png)
-
-## 6. Step 4: fine-tuning my VLM
-
-- **Model:** Qwen3-VL-2B-Instruct, 4-bit QLoRA (r=16), language-model layers only, vision tower frozen. The weight files hold 2.13B parameters (1.72B language, 0.41B vision; `v3/models/count_params.py`). I read the 2B limit as the published model size, because the task itself names this model.
-- **Data:** 4,440 images with more examples for the hard groups (gulls 360 per species, sparrows and woodpeckers 240, others 120) from `configs/per_class_v2.json`.
-- **Training:** 555 optimizer steps, 1 epoch, 61 minutes. Mean loss 0.117 (steps 1 to 50) down to 0.050 (steps 451 to 550).
-- **Target:** the species name only. Confidence comes from `token_prob`, not from the text.
-- **Speed and memory (RTX 5060 Laptop, 8 GB):** p50 0.58 to 0.72 s per image at batch 8, peak 2.70 GiB allocated. This meets the 2 s limit. One image at a time takes 3.1 to 3.5 s, which does not.
-
-![Training loss](docs/figures/fig6_training_loss.png)
-
-| VLM alone (accuracy) | All (536) | Hard (193) | Gulls | Sparrows | Woodpeckers |
+| Run | Photos | Compared on | VLM alone | Whole system by usage | Verdict |
 |---|---|---|---|---|---|
-| v1 (unfinished, step 50) | 73.1% | 50.3% | 27.9% | 50.7% | 72.7% |
-| Teammate | 81.5% | 61.7% | 57.4% | 68.7% | 65.9% |
-| **v2 (mine)** | 81.2% | **64.2%** | **60.3%** | **74.6%** | 65.9% |
+| Stage 1 | 1,000 | 500 dev photos, against the language-only run on the same photos | 74.4% → 74.8%, +0.4 [−2.0, +2.8] | | not shown with 1,000 photos |
+| Stage 2 | 4,440 (v2) | 536 `val_v2` photos, against v2 | 81.2% → 84.9%, **+3.7 [+0.9, +6.6]** | 66.5% → 69.4%, +2.9 [−0.8, +6.7]; error 17.4% → 17.3% | VLM alone clearly better; system not clear |
 
-Command: `.venv\Scripts\python.exe investigation\06_compare_vlms.py` (see the warning in Section 10). "Hard" = the 193 images where CLIP and the specialist disagree, which is where the VLM decides the answer.
+Stage 2 took 184 minutes (2.26 s per photo), peak memory 5.9 GB. The gulls did not improve (41 → 42 of 68 right), and they are 41% of uploads, which is why the usage-weighted gain is not clear. Results: [`results/stage1_1000/evaluation.md`](results/stage1_1000/evaluation.md), [`results/stage2_v2/evaluation.md`](results/stage2_v2/evaluation.md).
 
-![Species and usage](docs/figures/fig3_species_usage.png)
+**Is the bird too small?** A bird finder (Faster R-CNN from torchvision, class "bird" of COCO) found a bird in 792 of 894 photos; in half of them the bird fills less than 7% of the photo. Comparing the smaller and the larger half inside each species (`src/bird_size.py`, [`results/bird_size.md`](results/bird_size.md)):
 
-### What do the training targets teach beyond the species?
-
-Command: `.venv\Scripts\python.exe v3\16_training_targets.py`.
-
-| VLM alone on `val_v2` (536 images) | Trained to write | Training images | Accuracy | `token_prob` ECE | Ranks right above wrong |
-|---|---|---|---|---|---|
-| Teammate | species, confidence 0.95, field marks | 9,987 | 81.5% | 0.027 | 91.7% |
-| v3 | species | 10,092 | 81.5% | 0.034 | 92.0% |
-| **v2 (shipped)** | species | 4,440 | 81.2% | 0.033 | 91.5% |
-
-- **Extra targets gave no measurable gain.** v3 and the teammate's adapter have the same base model, LoRA settings and almost the same number of images. Accuracy differs by 0.0 points [−1.7, +1.5], and the `token_prob` ranking by +0.3 points [−1.4, +1.9].
-- **The field marks are recited, not seen.** In all 536 answers they are exactly the fixed list of the predicted species, also in the 99 answers where the species is wrong. For three photos that show only a nest or eggs, the model still lists marks such as "dark eye" or "orange breast".
-- **The stated confidence carries no information:** it is 0.95 every time, also for those three photos. `token_prob` is 0.11 to 0.13 there (v2: 0.22 to 0.35), so the system can say "not sure".
-- **What the species-only target does teach, beyond the label:** to choose one name from the 25 allowed, in the official spelling and in valid JSON, and a probability that can be trusted. When v2 has `token_prob` ≥ 0.8, it is right 97.9% of the time (340 images). The fusion rule needs exactly this. The base model's `token_prob` is not usable in the same way (ECE 0.301, ranking 74.9%, on the old validation set of 1,161 images).
-
-Limits of this comparison: the two adapters saw different image lists, and the marks are one fixed list per species. Marks written for each individual photo might help; they do not exist in this data and were not tested.
-
-### Can v2 be improved? Prompt, learning rate, more data
-
-I chose settings on a separate **dev set** (500 training images, 20 per species), so that `val_v2` was not used for the choice. VLM alone on dev:
-
-| Experiment | Change | Accuracy | Clear difference? |
+| v2, VLM alone | Smaller bird | Larger bird | Difference |
 |---|---|---|---|
-| Reference | 1,000 images, original prompt, lr 1e-4 | 74.4% | |
-| Prompt | shorter prompt | 74.6% | no |
-| Prompt | expert prompt | 74.2% | no |
-| Learning rate | 5e-5 | 71.8% | no |
-| Learning rate | 2e-4 | 75.0% | no |
-| More data (v3) | 10,092 images | 87.4% | yes, +13.0 points [+9.6, +16.4] |
+| All species | 82.7% | 88.3% | −5.6 [−10.3, −1.0] |
+| The 9 look-alike species | 70.1% | 72.6% | −2.4 [−13.8, +8.7] |
 
-No prompt or learning rate was clearly better, so v3 kept the v2 settings and trained on all clean training images (10,092, against 4,440 for v2). The dev gain is against a 1,000-image adapter, not against v2. Some dev observers also appear in the v3 training list; on the 192 dev images without a shared observer the gain is the same (+13.0 points).
+Small birds cost accuracy, but the look-alikes (gulls, sparrows, woodpeckers) are wrong about as often when the bird is large: their problem is the likeness, not the distance.
 
-Then I compared v3 with v2 **once** on `val_v2`. The system numbers below use the previous thresholds (0.8 / 0.95). The rule was written before the result: ship v3 only if system accuracy is clearly higher and wrong per upload is not clearly higher.
+**Cutting the photo around the bird** (`src/crop.py`: 1.5 times the box, enlarged to 500 pixels, the whole photo if no bird is found) did not help BioCLIP-2: at lambda 2, accuracy +0.4 points [−1.5, +2.5] and error +0.8 [−0.4, +2.1] against whole photos. The rule fixed before the run keeps whole photos, so the bird finder is not part of the system.
 
-| On val_v2 (536 images) | v2 | v3 | v3 − v2 [95% CI] |
-|---|---|---|---|
-| VLM alone, accuracy | 81.2% | 81.5% | +0.4 points [−1.7, +2.6] |
-| System, accuracy (decides) | 71.3% | 71.3% | 0.0 [−1.3, +1.3] |
-| System, coverage | 75.9% | 76.3% | +0.4 [−1.1, +1.9] |
-| System, wrong per upload | 4.7% | 5.0% | +0.4 [0.0, +0.9] |
+## 5. The delivered system: v2 + BioCLIP-2
 
-**Decision: ship v2.** About 2.3 times more training images gave no clear gain on any measure. The two adapters name the same species on 478 of the 536 images. v3 also meets the limits: p50 1.05 s per image at batch 8, peak 2.76 GiB. With the delivery thresholds (0.7 / 0.8) the conclusion is the same: usage-weighted accuracy v2 58.2%, v3 60.4% (v2 − v3 −2.2 points [−9.1, +4.3]), error when answering 16.3% and 16.9%, no clear difference. Dev and `val_v2` numbers must not be compared with each other. Commands: [`v3/README.md`](v3/README.md).
+**BioCLIP-2** (imageomics/bioclip-2, a CLIP model trained on photos of living things) compares a photo with three sentences per species, for example "a photo of *Larus delawarensis* with common name Ring-billed Gull". Nothing is trained for it.
 
-## 7. Step 5: the whole system and the thresholds
+**How the two are joined** (`src/combine.py`, class `Joint`):
 
-`fuse.py` counts a VLM vote when `token_prob ≥ t_vote` and lets the VLM answer alone when `token_prob ≥ t_solo`; otherwise CLIP and the specialist must agree.
+1. The VLM answer becomes a probability for each of the 25 species: P(its species) = sigmoid(a · logit(token_prob) + b); the rest is shared among the other species, more among look-alikes and following the mistakes the VLM made.
+2. BioCLIP-2 gives a log probability for each species, times a weight.
+3. The two are added (a product of probabilities), and the species mix is moved from the training photos to that of the app.
+4. The system answers only if the best species reaches lambda / (1 + lambda). With lambda 2 (one wrong answer costs two right ones, the price used in every evaluation here) that is 0.67.
 
-**Delivery setting: t_vote 0.7, t_solo 0.8** (the defaults in `fuse.py`). The assignment scores the hidden test "the way the app is used", so I also weight each species by its app uploads. Gulls are 40.7% of uploads, which makes the system look much weaker than the plain numbers.
+The 4 numbers (a, b and the two weights) are learned by maximum likelihood. **Evaluation:** 5 folds without shared observers, repeated with 5 random splits. Every photo is answered by a system that learned on other observers. Intervals resample observers inside each species, paired against the first delivery on the same photos.
 
-Results on 536 images (`val_v2`), 95% CI from a bootstrap within species (4,000 resamples). Command: `.venv\Scripts\python.exe v3\13_delivery_numbers.py`.
-
-| VLM inside `fuse.py` | Accuracy | Coverage | Wrong per upload | Error when answering |
+| System (894 photos, by usage) | Lambda | Accuracy | Error when answering | Verdict |
 |---|---|---|---|---|
-| **Usage-weighted** | | | | |
-| **v2** | 58.2% [50.8, 65.2] | 69.5% | 11.3% | 16.3% [10.0, 23.0] |
-| Teammate | 60.8% [54.7, 67.0] | 72.2% | 11.3% | 15.7% [9.6, 22.1] |
-| **Every image counts the same** | | | | |
-| **v2** | 73.1% [69.8, 76.3] | 78.7% | 5.6% | 7.1% [4.8, 9.4] |
-| Teammate | 74.3% [71.1, 77.2] | 80.0% | 5.8% | 7.2% [5.0, 9.6] |
+| First delivery, `old/fuse.py` 0.5 / 0.8 | | 65.0% | 18.0% | |
+| v2 + BioCLIP-2 | 1 | 91.1% | 5.7% | better |
+| v2 + BioCLIP-2 | 1.5 | 88.4% | 3.2% | better |
+| **v2 + BioCLIP-2 (delivered)** | **2** | **87.3%** | **2.3%** | **better** |
+| v2 + BioCLIP-2 | 3 | 83.6% | 1.6% | better |
+| v2 + BioCLIP-2, cut photo | 2 | 87.7% | 3.1% | better; not better than whole photos |
+| BioCLIP-2 alone | 2 | 85.9% | 2.8% | better |
+| Stage 2 VLM + BioCLIP-2 | 2 | 87.4% | 2.4% | better |
 
-**v2 is not better than the teammate's VLM inside this rule.** Its usage-weighted accuracy is slightly lower (−2.7 points [−7.4, −0.1]); wrong per upload and error when answering show no clear difference. The large gain for users comes from the fusion rule and the real confidence (`token_prob`), not from a better VLM: the teammate's VLM with the old rule is wrong 28.3% of the time when it answers (usage-weighted).
+Full table with intervals: [`results/combine/combine.md`](results/combine/combine.md). "Better" means accuracy clearly higher and error not clearly higher than the first delivery.
 
-**Why ship v2 and not the teammate's adapter?** The two make about the same number of mistakes. v2 is trained on a split without shared observers, with fewer than half the images (4,440 against 9,987), writes answers about a third as long (33 against 105 characters), and does not produce field marks or a confidence that look like evidence but are not. The price is up to a few points of accuracy, so the teammate's adapter with this rule is a valid alternative.
+- **What the VLM adds:** with v2, 87.3% and 2.3%; BioCLIP-2 alone, 85.9% and 2.8%. A small gain that was not tested on its own, so it is not claimed.
+- **Training the vision part of the VLM** adds nothing visible once BioCLIP-2 is in (87.4% against 87.3%), so the simpler v2 is shipped.
+- **Why CLIP and the specialist are left out:** with all four parts, lambda 1.5, 89.1% and 4.8%; with v2 and BioCLIP-2 only, 88.4% and 3.2% ([`old/EXPERIMENTS.md`](old/EXPERIMENTS.md), M3 and K1). They add nothing visible and need their own models in the app.
 
-**Why 0.7 / 0.8?** The thresholds were chosen on 358 images that v2 was not trained on and that share no observer with `val_v2`. They were then compared with the previous setting (0.8 / 0.95) once on `val_v2`, usage-weighted:
+### Each species (mean over the 5 splits, number of photos)
 
-| Setting (v2) | Accuracy | Wrong per upload | Error when answering |
-|---|---|---|---|
-| 0.8 / 0.95 (previous) | 53.2% | 9.4% | 15.0% |
-| **0.7 / 0.8 (delivery)** | 58.2% | 11.3% | 16.3% |
-| Difference | +4.9 points [+0.8, +10.3] | +1.9 [+0.2, +4.3] | +1.2 [−1.4, +4.5] |
+| Species | Photos | Uploads | First delivery: right / not sure / wrong | Now |
+|---|---|---|---|---|
+| **All gulls** | 74 | 40.7% | 39 / 20 / 15 | 58.0 / 14.0 / 2.0 |
+| Ring-billed Gull | 24 | 20.0% | 11 / 6 / 7 | 19.6 / 4.4 / 0.0 |
+| American Herring Gull | 30 | 15.0% | 14 / 9 / 7 | 23.6 / 6.4 / 0.0 |
+| California Gull | 20 | 5.7% | 14 / 5 / 1 | 14.8 / 3.2 / 2.0 |
+| Song Sparrow | 23 | 14.0% | 15 / 4 / 4 | 22.4 / 0.6 / 0.0 |
+| Savannah Sparrow | 29 | 11.0% | 24 / 4 / 1 | 27.8 / 0.6 / 0.6 |
+| House Sparrow | 30 | 10.0% | 24 / 5 / 1 | 30.0 / 0.0 / 0.0 |
+| Lincoln's Sparrow | 35 | 3.8% | 18 / 16 / 1 | 24.4 / 8.0 / 2.6 |
+| Downy Woodpecker | 29 | 2.8% | 18 / 3 / 8 | 24.0 / 4.0 / 1.0 |
+| **Hairy Woodpecker** | 31 | 2.3% | 21 / 6 / 4 | **20.8 / 2.2 / 8.0** |
 
-Differences are computed before rounding. This is a trade-off: more right answers, but also more wrong suggestions per upload. My first rule for this decision ignored app usage and would have rejected 0.7 / 0.8. I replaced it before seeing this result, because the assignment scores by app usage. Commands: `.venv\Scripts\python.exe v3\10_smart_fusion.py` and `.venv\Scripts\python.exe v3\11_usage_final.py`.
+The other 15 species, all at most 1.9% of uploads: [`results/combine/combine.md`](results/combine/combine.md).
 
-**How optimistic are these numbers?** `val_v2` was used many times, including to choose the boosted species groups. Nested cross-validation on `val_v2` itself would pick lower thresholds, about 0.5 / 0.8 (usage-weighted accuracy 63.3%, error when answering 18.4%). I did not use them, because that choice comes from the same images I report on.
+The gulls, the weak point of the first delivery, go from 15 wrong to about 2. **Hairy Woodpecker gets worse:** 4 → 8 wrong. The species mix of the app moves doubtful woodpeckers towards Downy Woodpecker, which is uploaded more. Single species have 20 to 40 photos, so they move by several photos by chance.
 
-**Tried and rejected:** a fusion rule using the CLIP and specialist scores (logistic regression). On the 358 images it was clearly worse than 0.8 / 0.95: accuracy −3.4 points [−6.1, −0.6].
+## 6. Limits and honesty
 
-![Rule grid v2](docs/figures/rule_grid_v2.png)
-
-Utility (right − 2 × wrong, not usage-weighted) for every pair of thresholds on v2, in-sample. Tables: [`docs/tables/`](docs/tables/).
-
-### Where the system loses accuracy
-
-At the delivery setting, v2 is right more often than the system lets it answer:
-
-| System outcome (536 images) | Images | VLM alone is right |
-|---|---|---|
-| Right answer | 392 | |
-| "Not sure" | 114 | **53** |
-| Wrong answer | 30 | 9 |
-
-In 53 of the 114 "not sure" images the VLM had the right species, but its confidence was below the threshold.
-
-A **guard** was also tested with the previous thresholds (0.8 / 0.95): when CLIP and the specialist agree but the VLM is confident about another species, answer "not sure". Wrong per upload fell from 4.7% to 3.5%, with no clear change in accuracy. It is **not** in `fuse.py`, because it was designed after looking at the errors on these same images. It was not measured at 0.7 / 0.8.
-
-## 8. Step 6: where it still fails: gulls
-
-The VLM alone gets 60.3% on gulls, but the whole system gets **38.2%** (68 images): 26 right, 30 "not sure", 12 wrong. CLIP and the specialist agree on a wrong gull in 10 of the 68 images.
-
-The figure and the per-image table below were made with the previous thresholds (0.8 / 0.95: 24 right, 33 "not sure", 11 wrong).
-
-![Gulls](docs/figures/fig4_gull_outcomes.png)
-
-**Examples: the 8 wrong answers of the delivered system that weigh most in the app** (picked by rule, `v3/15_error_examples.py`). In 6 of the 8, CLIP and the specialist agree on the wrong species, so the VLM cannot change the answer. Over all 30 wrong answers on `val_v2`, this is the case in 22. Small or distant birds are common.
-
-![Delivered system errors](docs/figures/errors_delivered_system.png)
-
-Per-image table (true label, VLM answer and `token_prob`, CLIP, specialist, outcome): [`investigation/results/07_gulls.csv`](investigation/results/07_gulls.csv).
-
-## 9. Limits and honesty
-
-- v2 is **not better than the teammate's model** inside the system; its usage-weighted accuracy is slightly lower (Section 7).
-- Speed meets the 2 s limit only in batches of 8, not one image at a time.
-- More training data did not help beyond v2: v2 and v3 are both wrong on 82 of the 536 images.
-- v2 targets hold the species name only, so its answers have no `field_marks` or `confidence` text as in `schema.json`; `predict.py` writes `token_prob` as the confidence. I did not train my own adapter with field marks; the comparison in Section 6 uses the teammate's.
-- The boosted groups were chosen by looking at the validation set, so v2 numbers are optimistic.
-- Small groups (gulls 68 images, woodpeckers 44) move by several points by chance.
-- The usage-weighted numbers read "scored the way the app is used" as weighting species by last year's uploads. The exact hidden-test scoring is not given.
-- I checked only the 12 closest near-duplicate pairs by eye (all 12 are the same photo); the other 140 candidates are not reviewed, and 31 pairs have different species; the label conflict (`img_00241` / `img_00750`) is not resolved.
-- Some photos show only a nest or eggs. I found 3 by chance and did not search all images.
-- 94.8% of licensed images are CC-BY-NC; this is a legal limit for use.
-- The teammate's numbers (83.7% and 84.7%) are on the old split with observer overlap and are not used for decisions.
-- Other open models of at most 2B parameters were not tried. Three adapters with 4,440 to 10,092 training images all reach 81% to 82%, so more of the same data is unlikely to help.
+- **The idea was chosen on the same photos.** The nested evaluation keeps learning and judging apart, but BioCLIP-2 was picked among many experiments on these 894 photos. On new photos, expect somewhat lower numbers. A gain of 22 points does not come from that alone.
+- **The hidden set was never used**, not even to choose.
+- **One price for errors.** Lambda 2 was fixed before the run. Another price gives another trade-off (Section 5 table); every lambda tried is better than the first delivery.
+- **Usage weighting** assumes last year's species mix; the joined system moves its answers towards that mix.
+- **Speed** is within 2 s per photo in batches of 8, as in the first delivery; one photo at a time was not measured.
+- **Batches change answers slightly.** The VLM's `token_prob` moves a little with the other photos of its batch (padding). A photo close to the 0.67 limit can then switch between an answer and "not sure": in a test with the batches shifted by one photo, 1 of 24 photos did (`img_00053`, joined probability 0.674).
+- **Model size:** the VLM has 2B parameters; BioCLIP-2 adds a ViT-L/14 model: 304 M parameters for photos, 428 M with the text part, which only turns the 25 species sentences into numbers. The 4.9 GB peak (reserved; 4.3 GB used) includes both, against 3.4 GB for the first delivery (`old/docs/NUMBERS.md`, section 10).
+- **Field marks:** like v2 in the first delivery, the system gives no `field_marks` text (`schema.json`); the confidence is the joined probability.
+- **Data limits from the audit still hold:** the label conflict `img_00241` / `img_00750`, photos without a visible bird, 94.8% CC-BY-NC licences.
 
 ### What I would monitor after release
 
-Expected values are the usage-weighted results on `val_v2`.
-
 | Signal | Expected | Why |
 |---|---|---|
-| Share of "not sure", per week and per species | about 30% | A drop towards 0 is how the last regression looked |
-| Wrong suggestions in a labelled random sample of uploads | about 11% of uploads, 16% of answers | The only direct check of what users see |
-| Gull confusions (Ring-billed, Herring, California) | 12 of 68 gulls wrong | 41% of uploads and the weakest group |
-| Errors where CLIP and the specialist agree on the wrong species (from the labelled sample) | 22 of 30 errors | The main cause of errors; shows when the guard is worth adding |
-| `token_prob` against real accuracy | 97.9% right at 0.8 or more (VLM alone) | The thresholds depend on it |
-| p50 and p90 latency, batch size | p50 0.6 to 0.7 s at batch 8 | One image at a time is over 2 s |
-| Species mix by month | `app_uploads.csv` | The weighting assumes last year's mix |
+| Share of "not sure", per week and per species | about 10% of uploads (most for gulls) | A drop towards 0 is how the first regression looked |
+| Wrong suggestions in a labelled random sample | about 2% to 3% of answers | The only direct check of what users see |
+| Hairy and Downy Woodpecker confusions | 8 of 31 Hairy Woodpeckers wrong | The one species that got worse |
+| BioCLIP-2 and the VLM disagreeing | | A new kind of photo shows here first |
+| p50 latency, batch size, GPU memory | 0.68 s at batch 8, 4.9 GB | The limits are 2 s and 8 GB |
 
-### Not confirmed (not used as facts)
+## 7. Checks and reproduction
 
-| Number | Why |
-|---|---|
-| That wrong suggestions rose in total after deployment | Reported by users; the usage-weighted change on val is unclear (−2.3 points [−7.4, +2.9]) |
-| That observer overlap caused the higher accuracy | The untrained base model shows a similar gap |
-
-The hidden-set dry run passes 8 of 8 checks with the delivery thresholds (`.venv\Scripts\python.exe v3\12_hidden_check.py`, result in `investigation/results/14_hidden_set_check.txt`). It tests that the pipeline runs without labels, not its accuracy.
-
-## 10. Reproduce the numbers
-
-All commands run from the project root on saved predictions, without the GPU, unless noted.
-
-| Numbers | Command | Result file in `investigation/results/` |
+| What | Command (from this folder) | Result |
 |---|---|---|
-| Delivered system, v2 against teammate and v3 (Sections 1, 7, 8) | `v3\13_delivery_numbers.py` | `14_delivery_numbers.txt` |
-| Thresholds 0.7 / 0.8 against 0.8 / 0.95 and the deployed system (Sections 1, 7) | `v3\11_usage_final.py` (runs once) | `14_usage_final.txt` |
-| Choice of thresholds on 358 images (Section 7) | `v3\10_smart_fusion.py` | `14_fusion_tuning.txt` |
-| Data-audit counts (Section 3) | `v3\18_audit_counts.py` | `14_audit_counts.txt` |
-| Claims and effect of data problems (Sections 3, 4, 5) | `v3\14_claims_and_data.py` | `14_claims_and_data.txt` |
-| Training targets (Section 6) | `v3\16_training_targets.py` | `14_training_targets.txt` |
-| Parameter count (Section 6) | `v3\models\count_params.py` | `14_model_params.json` |
-| Error examples (Sections 5, 8) | `v3\15_error_examples.py` | `14_error_examples.csv` |
-| VLM alone by group (Section 6) | `investigation\06_compare_vlms.py` | `06_compare_vlms.txt` |
-| Training log of v2 (Section 6) | `investigation\02_check_training.py` | `02_check_training.txt` |
-| Guard (Section 7) | `investigation\13_guard_thresholds.py` | `12_improvements.txt` |
-| Prompt, learning rate, v3 (Section 6; GPU) | see `v3/README.md` | `13_dev_*.txt`, `14_final_eval.txt` |
-| Speed and memory (Section 6; GPU) | `investigation\11_latency.py` | printed only |
-| Hidden-set dry run (Section 9; GPU) | `v3\12_hidden_check.py` | `14_hidden_set_check.txt` |
-| Final report PDF | `v3\17_build_report.py` | `docs/final/final_report.pdf` |
+| Delivery check: the two commands on 24 renamed photos and a broken file, against `system.py` (GPU) | `uv run python src/check_delivery.py` | line in `results/EXPERIMENTS.md` |
+| Speed and memory of the whole system (GPU) | `uv run python src/system.py --ids data/val_v2_ids.txt --limit 200 --out results/combine/system_val_v2.jsonl` | p50 0.68 s, 4.30 GB used, 4.88 GB reserved; same answers as `combine.py` for 200 of 200 photos |
+| BioCLIP-2 scores (GPU) | `uv run python src/bioclip.py --ids data/val_v2_ids.txt data/fusion_ids.txt --out results/bioclip/whole.jsonl` (add `--crop` for cut photos) | `results/bioclip/` |
+| `fuse.py` on saved answers of `val_v2`, no GPU (accuracy printed, not weighted; optimistic, because `params.json` learned on these photos too) | `uv run python fuse.py --vlm results/combine/vlm_val_v2.jsonl --out test.jsonl --labels data/metadata.csv` | λ 2: 89.2% accuracy, 7.8% not sure, 3.2% error when answering |
+| Joining and evaluation (CPU) | `uv run python src/combine.py` | `results/combine/combine.md`, `weights/combine/params.json` |
+| Vision training, stages 1 and 2 (GPU) | `uv run python train.py --config stage1_1000`, then `src/predict.py` and `src/evaluate.py` (commands in `src/train.py`) | `results/stage*/evaluation.md` |
+| Bird size (CPU) | `uv run python src/bird_size.py` | `results/bird_size.md` |
+| Final report PDF | `uv run python src/build_report.py` | `report/final_report.pdf` |
 
-Run each with `.venv\Scripts\python.exe <script>`. **Warning:** `investigation\04`, `06` and `07` use the current defaults of `fuse.py`. Their saved whole-system results were made with 0.8 / 0.95; a new run overwrites them with 0.7 / 0.8. The VLM-alone numbers do not change.
+The BioCLIP-2 scores computed here match those of the first delivery's experiments on all 894 photos (same best species for 894 of 894, largest probability difference 0.00005).
 
-## 11. Assignment checklist
+Runs were also sent to Weights & Biases (project `cvcy-vlm4-vision`) when a local W&B environment is set in `configs/paths_local.json`; without it everything runs the same.
 
-| Task | Answer | README | Main script | Result in `investigation/results/` |
-|---|---|---|---|---|
-| 1. Users or numbers? | Done: both are partly right; every claim checked | Section 5 | `v3/14_claims_and_data.py` | `14_claims_and_data.txt` |
-| 2. Make the data trustworthy | Done: effects measured, new split; label conflict (`img_00241` / `img_00750`) still undecided | Sections 3, 4 | `split.py`, `v3/18_audit_counts.py` | `14_audit_counts.txt`, `14_claims_and_data.txt` |
-| 3. Fine-tune my own VLM | Done: v2 shipped, v3 compared, effect of extra targets measured with the teammate's adapter | Section 6 | `train.py`, `v3/16_training_targets.py` | `14_training_targets.txt`, `14_final_eval.txt` |
-| 4. Decide | Done: thresholds chosen on 358 separate images; optimism discussed | Section 7 | `fuse.py`, `v3/10_smart_fusion.py`, `v3/13_delivery_numbers.py` | `14_fusion_tuning.txt`, `14_usage_final.txt`, `14_delivery_numbers.txt` |
-| 5. Limits | Done: error examples and a monitoring plan | Sections 8, 9 | `v3/15_error_examples.py` | `14_error_examples.csv` |
+## 8. Assignment checklist
+
+| The assignment asks for | Where |
+|---|---|
+| Repository with `README.md` | This file |
+| `split.py` | [`split.py`](split.py) (code in `src/split.py`, same as `old/split.py`) |
+| `train.py` | [`train.py`](train.py) (code in `src/train.py`); v2: `old/train.py` |
+| `predict.py --images DIR --out vlm.jsonl` | [`predict.py`](predict.py) |
+| `fuse.py --components DIR --vlm vlm.jsonl --out final.jsonl` | [`fuse.py`](fuse.py) |
+| Weights | `weights/adapter_v2/`, `weights/combine/params.json` |
+| `data_issues.csv` | [`old/data_issues.csv`](old/data_issues.csv) |
+| Report, at most 8 pages | [`report/final_report.pdf`](report/final_report.pdf) |
+
+| Task | Answer | Where |
+|---|---|---|
+| 1. Users or numbers? | Both partly right; every claim of the teammate checked | `old/README.md`, Section 5 |
+| 2. Make the data trustworthy | Audit, effects measured, observer-disjoint split | `old/README.md`, Sections 3, 4 |
+| 3. Fine-tune my own VLM | v2 shipped; vision training tried, clear for the VLM alone only | `old/README.md`, Section 6; Section 4 here |
+| 4. Decide | v2 + BioCLIP-2, lambda 2, chosen by a rule fixed before the run | Section 5 |
+| 5. Limits | Choice on the same photos, Hairy Woodpecker, monitoring plan | Section 6 |

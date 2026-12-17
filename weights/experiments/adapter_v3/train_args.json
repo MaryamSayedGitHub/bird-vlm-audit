@@ -1,9 +1,0 @@
-{
-  "prompt": "orig",
-  "lr": 0.0001,
-  "rank": 16,
-  "accum": 8,
-  "seed": 0,
-  "max_images": 0,
-  "n_train_images": 10092
-}

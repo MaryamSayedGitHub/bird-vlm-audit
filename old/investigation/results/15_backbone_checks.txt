@@ -1,0 +1,46 @@
+bioclip2: kNN and probe use 8816 training photos
+dinov2: kNN and probe use 8816 training photos
+
+1. Date of the photo. BioCLIP-2 learned from a GBIF snapshot of 2024-05-01 and was published on 2025-05-27.
+   Right on (not weighted, always answering):
+   before June 2025    n=134  bioclip2 zero-shot 0.963  bioclip2 knn 0.955  dinov2 probe 0.903  v2 0.858
+   June 2025 or later  n=760  bioclip2 zero-shot 0.933  bioclip2 knn 0.941  dinov2 probe 0.886  v2 0.839
+
+2. Paired differences, nested cross-validation, weighted by app usage, 95% intervals.
+   N3 (bioclip2 knn alone) minus N1 (bioclip2 zero-shot alone)
+     lambda 0.5   accuracy -0.001 [-0.017, +0.014]  error +0.006 [-0.009, +0.023]  utility -0.013 [-0.064, +0.031]
+     lambda 0.75  accuracy +0.001 [-0.018, +0.019]  error +0.007 [-0.012, +0.029]  utility -0.013 [-0.072, +0.038]
+     lambda 1     accuracy +0.005 [-0.018, +0.033]  error -0.005 [-0.030, +0.024]  utility +0.014 [-0.054, +0.076]
+     lambda 1.5   accuracy +0.023 [-0.006, +0.057]  error -0.008 [-0.031, +0.013]  utility +0.037 [-0.019, +0.088]
+     lambda 2     accuracy +0.041 [+0.011, +0.075]  error -0.005 [-0.027, +0.014]  utility +0.049 [+0.003, +0.096]
+     lambda 3     accuracy +0.054 [+0.010, +0.105]  error +0.001 [-0.002, +0.003]  utility +0.052 [+0.007, +0.102]
+     lambda 5     accuracy +0.037 [-0.003, +0.081]  error +0.007 [+0.000, +0.016]  utility +0.025 [-0.017, +0.069]
+   K1 (two components: v2 (its answer) and bioclip2 zero-shot) minus N1 (bioclip2 zero-shot alone)
+     lambda 0.5   accuracy -0.015 [-0.037, -0.001]  error +0.021 [+0.005, +0.044]  utility -0.058 [-0.126, -0.012]
+     lambda 0.75  accuracy -0.010 [-0.033, +0.005]  error +0.025 [+0.009, +0.049]  utility -0.062 [-0.131, -0.017]
+     lambda 1     accuracy -0.007 [-0.030, +0.007]  error +0.014 [+0.001, +0.034]  utility -0.035 [-0.094, +0.003]
+     lambda 1.5   accuracy -0.010 [-0.022, +0.000]  error -0.000 [-0.022, +0.018]  utility -0.009 [-0.045, +0.032]
+     lambda 2     accuracy +0.015 [-0.005, +0.040]  error -0.005 [-0.026, +0.010]  utility +0.023 [-0.012, +0.065]
+     lambda 3     accuracy +0.012 [-0.016, +0.041]  error +0.002 [-0.007, +0.012]  utility +0.008 [-0.023, +0.042]
+     lambda 5     accuracy -0.000 [-0.034, +0.034]  error +0.006 [+0.001, +0.015]  utility -0.010 [-0.045, +0.026]
+   K3 (two components: v2 (25 scores, mirror and zoom) and bioclip2 zero-shot) minus N1 (bioclip2 zero-shot alone)
+     lambda 0.5   accuracy -0.002 [-0.013, +0.006]  error -0.001 [-0.011, +0.011]  utility +0.000 [-0.035, +0.028]
+     lambda 0.75  accuracy +0.002 [-0.011, +0.017]  error +0.001 [-0.007, +0.012]  utility +0.000 [-0.034, +0.027]
+     lambda 1     accuracy -0.002 [-0.008, +0.004]  error +0.004 [-0.005, +0.015]  utility -0.009 [-0.038, +0.013]
+     lambda 1.5   accuracy -0.016 [-0.031, -0.002]  error -0.001 [-0.004, +0.002]  utility -0.013 [-0.029, +0.002]
+     lambda 2     accuracy +0.009 [-0.008, +0.032]  error -0.003 [-0.011, +0.005]  utility +0.015 [-0.009, +0.042]
+     lambda 3     accuracy +0.016 [-0.001, +0.040]  error -0.001 [-0.010, +0.008]  utility +0.018 [-0.005, +0.045]
+     lambda 5     accuracy +0.015 [-0.001, +0.035]  error -0.000 [-0.000, +0.000]  utility +0.014 [-0.001, +0.035]
+   K1 (two components: v2 (its answer) and bioclip2 zero-shot) minus N3 (bioclip2 knn alone)
+     lambda 0.5   accuracy -0.014 [-0.043, +0.009]  error +0.015 [-0.009, +0.043]  utility -0.044 [-0.128, +0.027]
+     lambda 0.75  accuracy -0.011 [-0.038, +0.012]  error +0.018 [-0.008, +0.047]  utility -0.049 [-0.131, +0.027]
+     lambda 1     accuracy -0.012 [-0.042, +0.014]  error +0.019 [-0.011, +0.049]  utility -0.049 [-0.126, +0.030]
+     lambda 1.5   accuracy -0.033 [-0.066, -0.005]  error +0.008 [-0.010, +0.024]  utility -0.046 [-0.097, +0.008]
+     lambda 2     accuracy -0.027 [-0.059, +0.003]  error +0.000 [-0.016, +0.013]  utility -0.026 [-0.069, +0.019]
+     lambda 3     accuracy -0.042 [-0.091, -0.001]  error +0.002 [-0.008, +0.012]  utility -0.044 [-0.094, +0.002]
+     lambda 5     accuracy -0.038 [-0.077, +0.001]  error -0.001 [-0.011, +0.009]  utility -0.035 [-0.077, +0.006]
+
+3. Gulls only (n=74, not weighted)
+   baseline 0.5/0.8  accuracy 0.527  error 0.278
+   N1 lambda 1       accuracy 0.859  error 0.073
+   N3 lambda 1.5     accuracy 0.865  error 0.030

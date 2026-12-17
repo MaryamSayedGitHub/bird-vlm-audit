@@ -1,18 +1,23 @@
+# environment and caches
 .venv/
-data/
-near_dups.csv
-md5_groups.csv
-*.pt
-*.safetensors
-__pycache__/out_test.jsonl
-out/
-weights/dry_run/
-out_test.jsonl
 __pycache__/
-weights/adapter_backup/
+*.pyc
 
-__pycache__/
-weights/adapter_backup/
+# photos belong to the assignment; copy them to data/images
+data/images/
 
-__pycache__/
-weights/adapter_backup/
+# settings of one computer
+configs/paths_local.json
+
+# weights: only the delivered ones are in the repository
+weights/*
+!weights/adapter_v2/
+!weights/combine/
+
+# large or local outputs
+results/wandb_local/
+old/out/
+results/delivery_check/images/
+
+# local helper that points to this computer's Python
+py.cmd

@@ -1,0 +1,17 @@
+{
+  "photos": {
+    "per_species_file": "per_class_v2.json"
+  },
+  "lora": [
+    "vision",
+    "projector",
+    "language"
+  ],
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "lr": 0.0001,
+  "epochs": 1,
+  "accum": 8,
+  "seed": 0
+}

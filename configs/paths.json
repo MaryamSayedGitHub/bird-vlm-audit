@@ -1,0 +1,6 @@
+{
+  "_comment": "Paths relative to the project folder. configs/paths_local.json, if present (not in the repository), replaces any of them on one computer.",
+  "images": "data/images",
+  "wandb_python": "",
+  "extra_packages": ""
+}
